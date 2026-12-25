@@ -837,7 +837,8 @@ body:fullscreen .hero{padding-top:26px}
         <input type="file" id="imgInput" accept="image/*" hidden>
         <div class="cropopenrow">
           <button class="btn sm" id="btnOpenCrop" type="button" title="ตัดขอบรูปและจัดให้จุดสนใจอยู่กลางเฟรม">✂ ครอป / จัดกลางรูป</button>
-          <span style="font-size:12px;color:var(--sub)">ตัดขอบรูป เลือกสัดส่วน แล้วลากกรอบเพื่อจัดให้รูปอยู่กลางเฟรม</span>
+          <button class="btn sm danger" id="btnClearImage" type="button" title="ลบรูปนี้ออกจากรถ แล้วเลือกรูปใหม่ได้ทันที" disabled>🗑 ลบรูป</button>
+          <span style="font-size:12px;color:var(--sub)">ตัดขอบรูป เลือกสัดส่วน แล้วลากกรอบเพื่อจัดให้รูปอยู่กลางเฟรม • หรือกด "ลบรูป" เพื่อเริ่มใส่รูปใหม่</span>
         </div>
         <div class="urlrow">
           <input class="inp" id="imgUrl" placeholder="หรือวางลิงก์รูป เช่น ลิงก์จาก Discord (https://...)">
@@ -917,6 +918,10 @@ body:fullscreen .hero{padding-top:26px}
           <input type="file" id="prImgInput" accept="image/*" hidden>
         </div>
         <div class="primgbox" id="prImgBox"><img id="prPreview" alt=""><div class="prnoimg" id="prNoImg">ยังไม่มีรูปสินค้า</div></div>
+        <div class="cropopenrow">
+          <button class="btn sm danger" id="btnPrClearImage" type="button" title="ลบรูปสินค้าปัจจุบันออก แล้วเลือกรูปใหม่ได้ทันที" disabled>🗑 ลบรูปสินค้า</button>
+          <span style="font-size:12px;color:var(--sub)">ลบรูปเดิมออกเพื่อเริ่มใส่รูปใหม่ให้สินค้านี้</span>
+        </div>
         <div class="sect">รายละเอียด / ตัวเลือก</div>
         <textarea class="inp" id="pr-desc" style="min-height:96px" placeholder="เช่น มี 3 สี: ดำ/แดง/น้ำตาล • รับประกัน 6 เดือน"></textarea>
       </div>
@@ -2783,7 +2788,7 @@ function renderManage(){
     const row = document.createElement('div');
     row.className = 'mrow';
     row.innerHTML =
-      '<div class="thumb"><img src="' + esc(c.image || '') + '" alt="" style="filter:' + fxStr(c.imgFx) + '" onerror="this.style.visibility=\'hidden\'"></div>' +
+      '<div class="thumb"><img src="' + esc(c.image || svgCarPlaceholder(c.name || 'รถ', 215)) + '" alt="" style="filter:' + fxStr(c.imgFx) + '" onerror="this.onerror=null;this.src=\'' + svgCarPlaceholder('ไม่มีรูป', 0).replace(/'/g, '%27') + '\'"></div>' +
       '<div class="info">' +
         '<div class="n">' + esc(c.name || 'ไม่ระบุชื่อ') + ' <span class="st ' + st.cls + '">' + st.label + '</span></div>' +
         '<div class="s">' +
@@ -2954,6 +2959,16 @@ function paintProdImage(){
   if (!box || !img) return;
   if (prImage){ img.src = prImage; box.classList.add('has'); }
   else { img.removeAttribute('src'); box.classList.remove('has'); }
+  const del = $('#btnPrClearImage');
+  if (del) del.disabled = !prImage;
+}
+/* ลบรูปสินค้าออกจากหน้าต่างแก้ไข (ยังไม่บันทึกจนกว่าจะกดบันทึก) แล้วเลือกรูปใหม่ได้ทันที */
+function clearProdImage(){
+  if (!prImage){ toast('ยังไม่มีรูปสินค้าที่จะลบ — เลือกรูปใหม่ได้เลย'); return; }
+  prImage = '';
+  const inp = $('#pr-imgUrl'); if (inp) inp.value = '';
+  paintProdImage();
+  toast('ลบรูปสินค้าแล้ว — เลือกรูปใหม่ (หรือวางลิงก์) ได้เลย');
 }
 function openProdEditor(id){
   prEditing = id ? findProduct(id) : null;
@@ -3101,7 +3116,19 @@ function paintEditorImage(){
     img.src = edImage; img.style.display = 'block';
     img.style.filter = fxStr(edFx); img.style.transform = fxTransform(edFx);
     $('#dropLabel').style.display = 'none';
-  } else { img.style.display = 'none'; $('#dropLabel').style.display = 'block'; }
+  } else { img.style.display = 'none'; img.removeAttribute('src'); $('#dropLabel').style.display = 'block'; }
+  const del = $('#btnClearImage');
+  if (del) del.disabled = !edImage;
+}
+/* ลบรูปออกจากรถในหน้าต่างแก้ไข (ยังไม่บันทึกจนกว่าจะกด "บันทึก") เพื่อเริ่มใส่รูปใหม่ได้ทันที */
+function clearEditorImage(){
+  if (!edImage){ toast('ยังไม่มีรูปที่จะลบ — คลิกกรอบด้านบนเพื่อเลือกรูปใหม่ได้เลย'); return; }
+  edImage = '';
+  edFx = Object.assign({}, DEFAULT_FX);
+  syncFxInputs();
+  paintEditorImage();
+  const urlInp = $('#imgUrl'); if (urlInp) urlInp.value = '';
+  toast('ลบรูปออกจากรถแล้ว — คลิกกรอบด้านบนเพื่อเลือกรูปใหม่ หรือกด "บันทึก" เพื่อใช้รูปว่าง');
 }
 function syncFxInputs(){
   $$('[data-fxk]').forEach(inp => {
@@ -4751,6 +4778,7 @@ function bindEvents(){
   $('#imgInput').onchange = e => { const f = e.target.files && e.target.files[0]; if (f) handleImageFile(f); e.target.value = ''; };
   bindImagePan();
   $('#btnOpenCrop').onclick = openCrop;
+  $('#btnClearImage').onclick = clearEditorImage;
   bindCropEvents();
   $('#btnUrl').onclick = () => {
     const v = $('#imgUrl').value.trim();
@@ -4795,6 +4823,7 @@ function bindEvents(){
     prImage = v; paintProdImage(); toast('ใช้ลิงก์รูปนี้แล้ว');
   };
   $('#btnPrFile').onclick = () => $('#prImgInput').click();
+  $('#btnPrClearImage').onclick = clearProdImage;
   $('#prImgInput').onchange = async e => {
     const f = e.target.files && e.target.files[0];
     e.target.value = '';
