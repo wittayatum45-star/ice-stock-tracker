@@ -990,7 +990,7 @@ body:fullscreen .hero{padding-top:26px}
 <script>
 /* ════════════════════════════════════════════════════════════
    ระบบเช่ารถแฟลชการ์ด • Car Rental FlashCard Studio v2.0
-   ไฟล์เดียวจบ ทำงานออฟไลน์ • localStorage + ส่งออก/นำเข้า JSON
+   ไฟล์เดียวจบ ทำงานออฟไลน์ • IndexedDB (ข้อมูล+รูป) + localStorage สำเนาย่อ + ส่งออก/นำเข้า JSON
    + หน้าโปสเตอร์จัดตารางอัตโนมัติ + Discord Webhook รับลิงก์รูป
    ════════════════════════════════════════════════════════════ */
 'use strict';
@@ -1157,13 +1157,130 @@ function defaultState(){
   };
 }
 
-/* ---------- โหลด/บันทึก (มี migration จากข้อมูลเวอร์ชันเก่า) ---------- */
+/* ---------- โหลด/บันทึก ----------
+   state เต็ม (รวมรูป data: URL) เก็บใน IndexedDB ต่อห้อง → ไม่กินโควตา localStorage
+   localStorage เก็บเฉพาะสำเนาย่อที่ตัดรูปออก ไว้เป็นตัวช่วย/fallback → เซฟออโต้ไม่ล้มเพราะพื้นที่เต็ม
+   ข้อมูลเก่าที่เคยเก็บเต็มใน localStorage จะถูกย้ายเข้า IndexedDB และตัดรูปออกให้อัตโนมัติ */
 let state = defaultState();
-function storeKey(){ return 'carFlashcards_v1_r' + currentRoom; }
-function saveLocalOnly(){
-  try { localStorage.setItem(storeKey(), JSON.stringify(state)); }
-  catch(e){ console.warn('บันทึกลงเครื่องไม่สำเร็จ (พื้นที่เต็ม):', e); toast('พื้นที่เบราว์เซอร์เต็ม ลองลบรูปเก่าหรือส่งออกไฟล์ก่อน', true); }
+let roomSwitchSeq = 0;
+const IDB_NAME = 'carFlashcardsDB', IDB_STORE = 'rooms', IDB_VER = 1;
+const IMG_STORAGE_BUDGET = 380000; // ไบต์สูงสุดต่อรูปหลังบีบอัด (ตัวอักษร base64)
+let idbOpenPromise = null, idbWriteChain = Promise.resolve(), lastStorageWarnAt = 0;
+
+function storeKeyFor(room){ return 'carFlashcards_v1_r' + room; }
+function storeKey(){ return storeKeyFor(currentRoom); }
+
+function openStateDB(){
+  if (idbOpenPromise) return idbOpenPromise;
+  idbOpenPromise = new Promise((resolve, reject) => {
+    try {
+      if (!window.indexedDB) return reject(new Error('IndexedDB unavailable'));
+      const req = indexedDB.open(IDB_NAME, IDB_VER);
+      req.onupgradeneeded = () => {
+        const d = req.result;
+        if (!d.objectStoreNames.contains(IDB_STORE)) d.createObjectStore(IDB_STORE, { keyPath:'room' });
+      };
+      req.onsuccess = () => {
+        const d = req.result;
+        d.onversionchange = () => { try { d.close(); } catch(e){} idbOpenPromise = null; };
+        resolve(d);
+      };
+      req.onerror = () => reject(req.error || new Error('เปิด IndexedDB ไม่สำเร็จ'));
+      req.onblocked = () => reject(new Error('IndexedDB ถูกบล็อก'));
+    } catch(e){ reject(e); }
+  });
+  return idbOpenPromise;
 }
+function idbGetRoom(room){
+  return openStateDB().then(d => new Promise((resolve, reject) => {
+    const req = d.transaction(IDB_STORE, 'readonly').objectStore(IDB_STORE).get(room);
+    req.onsuccess = () => resolve(req.result || null);
+    req.onerror = () => reject(req.error || new Error('อ่าน IndexedDB ไม่สำเร็จ'));
+  }));
+}
+function idbPutRoom(room, data, savedAt){
+  const job = () => openStateDB().then(d => new Promise((resolve, reject) => {
+    let tx;
+    try { tx = d.transaction(IDB_STORE, 'readwrite'); }
+    catch(e){ reject(e); return; }
+    tx.oncomplete = () => resolve(true);
+    tx.onerror = () => reject(tx.error || new Error('บันทึก IndexedDB ไม่สำเร็จ'));
+    tx.onabort = () => reject(tx.error || new Error('บันทึก IndexedDB ถูกยกเลิก'));
+    tx.objectStore(IDB_STORE).put({
+      room,
+      savedAt: savedAt || Date.now(),
+      updatedAt: Number(data && data.updatedAt) || 0,
+      data
+    });
+  }));
+  const p = idbWriteChain.then(job, job);
+  idbWriteChain = p.catch(() => {});
+  return p;
+}
+function stripDataImagesDeep(v){
+  if (typeof v === 'string') return v.indexOf('data:image/') === 0 ? '' : v;
+  if (Array.isArray(v)) return v.map(stripDataImagesDeep);
+  if (v && typeof v === 'object'){
+    const o = {};
+    Object.keys(v).forEach(k => { o[k] = stripDataImagesDeep(v[k]); });
+    return o;
+  }
+  return v;
+}
+function stripStateImages(st){ return stripDataImagesDeep(st); }
+function stateHasDataImages(v){
+  if (typeof v === 'string') return v.indexOf('data:image/') === 0;
+  if (Array.isArray(v)){ for (let i = 0; i < v.length; i++) if (stateHasDataImages(v[i])) return true; return false; }
+  if (v && typeof v === 'object'){
+    for (const k in v){ if (Object.prototype.hasOwnProperty.call(v, k) && stateHasDataImages(v[k])) return true; }
+  }
+  return false;
+}
+/* เติมรูปที่ตัดออกจากสำเนาย่อกลับมาจาก state/IDB อีกชุด โดยจับคู่จาก imgId (หรือ id รายการ) */
+function fillImagesFromState(target, source){
+  if (!target || !source) return;
+  const byImgId = {}, byItem = {};
+  ['cars','products'].forEach(t => (source[t] || []).forEach(it => {
+    if (!it || !isUsableImg(it.image)) return;
+    if (it.imgId) byImgId[it.imgId] = it.image;
+    if (it.id) byItem[t + ':' + it.id] = it.image;
+  }));
+  ['cars','products'].forEach(t => (target[t] || []).forEach(it => {
+    if (!it || isUsableImg(it.image)) return;
+    const src = (it.imgId && byImgId[it.imgId]) || byItem[t + ':' + it.id] || '';
+    if (src) it.image = src;
+  }));
+}
+function notifyStorageIssue(idbFailed, lsFailed){
+  const now = Date.now();
+  if (now - lastStorageWarnAt < 15000) return;
+  lastStorageWarnAt = now;
+  if (idbFailed && lsFailed) toast('บันทึกลงเครื่องไม่สำเร็จ: พื้นที่เบราว์เซอร์เต็มหรือถูกปิดกั้น — ลองส่งออกไฟล์สำรองหรือลบรูปเก่า', true);
+  else if (lsFailed) toast('สำเนาสำรองใน localStorage เต็ม แต่ข้อมูลหลักพร้อมรูปบันทึกใน IndexedDB แล้ว', true);
+  else toast('IndexedDB ใช้ไม่ได้ — บันทึกสำรองลง localStorage แทน (รูปอาจไม่ถูกเก็บถ้าพื้นที่เต็ม)', true);
+}
+function saveLocalOnlyFor(room, st){
+  room = room || currentRoom;
+  let snap;
+  try { snap = cloneData(st || state); } catch(e){ snap = st || state; }
+  const key = storeKeyFor(room);
+  let idbFailed = false;
+  /* 1) ข้อมูลเต็มรวมรูป → IndexedDB */
+  idbPutRoom(room, snap, Date.now()).catch(err => {
+    idbFailed = true;
+    console.warn('บันทึก IndexedDB ไม่สำเร็จ ลองบันทึกเต็มลง localStorage แทน:', err);
+    try { localStorage.setItem(key, JSON.stringify(snap)); if (room === currentRoom) notifyStorageIssue(true, false); }
+    catch(e){ if (room === currentRoom) notifyStorageIssue(true, true); }
+  });
+  /* 2) สำเนาย่อไม่มีรูป → localStorage (เล็กมาก เซฟได้แม้พื้นที่ใกล้เต็ม) */
+  try {
+    localStorage.setItem(key, JSON.stringify(stripStateImages(snap)));
+  } catch(e){
+    console.warn('บันทึกสำเนาย่อลง localStorage ไม่สำเร็จ (ข้อมูลหลักอยู่ใน IndexedDB):', e);
+    notifyStorageIssue(false, true);
+  }
+}
+function saveLocalOnly(){ saveLocalOnlyFor(currentRoom, state); }
 function save(){
   const ts = Math.max(Date.now(), (Number(state.updatedAt) || 0) + 1);
   state.updatedAt = ts;
@@ -1174,6 +1291,17 @@ function save(){
   updateStorageInfo();
 }
 const saveDebounced = debounce(save, 500);
+/* ตอนปิดแท็บ: บันทึกการแก้ที่ยังค้างใน debounce ลง localStorage แบบ synchronous (IDB จะตามไปเท่าที่ทัน) */
+function flushLocalOnUnload(){
+  let changed = false;
+  try {
+    const ts = Math.max(Date.now(), (Number(state.updatedAt) || 0) + 1);
+    changed = markLocalChanges(ts);
+    if (changed){ state.updatedAt = ts; setDirty(true); }
+  } catch(e){}
+  if (!changed) return; // ไม่มีอะไรค้าง — บันทึกล่าสุดถูกเก็บไปแล้วตอน save()
+  try { saveLocalOnly(); } catch(e){}
+}
 function migrateCar(c){
   const car = Object.assign({ id:uid(), imgFx:Object.assign({}, DEFAULT_FX), status:'available', onPoster:true, createdAt:Date.now() }, c);
   // ข้อมูลเก่า (เครื่องยนต์/ปี/เชื้อเพลิง ฯลฯ) ย้ายมารวมไว้ในช่องรายละเอียด ไม่ทิ้งข้อมูลเดิม
@@ -1211,34 +1339,101 @@ function migrateSale(s){
   it.at = Number(it.at) || Date.now();
   return it;
 }
-function load(){
+function stateFromObject(obj){
+  const st = defaultState();
+  if (!obj || typeof obj !== 'object') return st;
+  if (obj.shop && typeof obj.shop === 'object') st.shop = Object.assign(st.shop, obj.shop);
+  if (Array.isArray(obj.cars)) st.cars = obj.cars.filter(c => c && typeof c === 'object' && c.name).map(migrateCar);
+  if (Array.isArray(obj.products)) st.products = obj.products.filter(p => p && typeof p === 'object').map(migrateProduct);
+  if (Array.isArray(obj.sales)) st.sales = obj.sales.filter(s => s && typeof s === 'object').map(migrateSale);
+  if (obj.meta && typeof obj.meta === 'object') st.meta = Object.assign({}, obj.meta);
+  if (obj.deleted && typeof obj.deleted === 'object'){
+    ['cars','products','sales'].forEach(t => {
+      st.deleted[t] = (obj.deleted[t] && typeof obj.deleted[t] === 'object') ? Object.assign({}, obj.deleted[t]) : {};
+    });
+  }
+  if (typeof obj.updatedAt === 'number') st.updatedAt = obj.updatedAt;
+  if (obj.design && typeof obj.design === 'object'){
+    st.design = Object.assign(st.design, obj.design);
+    st.design.layout = Object.assign({}, DEFAULT_DESIGN.layout, st.design.layout || {});
+    st.design.playout = Object.assign({}, DEFAULT_DESIGN.playout, st.design.playout || {});
+  }
+  if (obj.poster && typeof obj.poster === 'object') st.poster = normalizePoster(obj.poster);
+  if (obj.posterProducts && typeof obj.posterProducts === 'object') st.posterProducts = normalizePosterProducts(obj.posterProducts);
+  return st;
+}
+/* ย้ายข้อมูลห้องเก่าจาก localStorage (ที่มีรูปเต็ม) เข้า IndexedDB แล้วตัดรูปออกจาก localStorage เพื่อคืนพื้นที่ให้ทุกห้อง */
+async function migrateLegacyLocalStorage(){
+  let keys = [];
   try {
-    let raw = localStorage.getItem(storeKey());
-    if (!raw && currentRoom === '1') raw = localStorage.getItem(STORE_KEY); // ข้อมูลชุดเก่าก่อนมีระบบห้อง
-    if (!raw) return;
-    const obj = JSON.parse(raw);
-    if (obj && typeof obj === 'object'){
-      state = defaultState();
-      if (obj.shop && typeof obj.shop === 'object') state.shop = Object.assign(state.shop, obj.shop);
-      if (Array.isArray(obj.cars)) state.cars = obj.cars.filter(c => c && typeof c === 'object' && c.name).map(migrateCar);
-      if (Array.isArray(obj.products)) state.products = obj.products.filter(p => p && typeof p === 'object').map(migrateProduct);
-      if (Array.isArray(obj.sales)) state.sales = obj.sales.filter(s => s && typeof s === 'object').map(migrateSale);
-      if (obj.meta && typeof obj.meta === 'object') state.meta = Object.assign({}, obj.meta);
-      if (obj.deleted && typeof obj.deleted === 'object'){
-        ['cars','products','sales'].forEach(t => {
-          state.deleted[t] = (obj.deleted[t] && typeof obj.deleted[t] === 'object') ? Object.assign({}, obj.deleted[t]) : {};
-        });
-      }
-      if (typeof obj.updatedAt === 'number') state.updatedAt = obj.updatedAt;
-      if (obj.design && typeof obj.design === 'object'){
-        state.design = Object.assign(state.design, obj.design);
-        state.design.layout = Object.assign({}, DEFAULT_DESIGN.layout, state.design.layout || {});
-        state.design.playout = Object.assign({}, DEFAULT_DESIGN.playout, state.design.playout || {});
-      }
-      if (obj.poster && typeof obj.poster === 'object') state.poster = normalizePoster(obj.poster);
-      if (obj.posterProducts && typeof obj.posterProducts === 'object') state.posterProducts = normalizePosterProducts(obj.posterProducts);
+    for (let i = 0; i < localStorage.length; i++){
+      const k = localStorage.key(i);
+      if (k === STORE_KEY || (k && k.indexOf('carFlashcards_v1_r') === 0)) keys.push(k);
     }
-  } catch(e){ console.warn('โหลดข้อมูลเก่าไม่สำเร็จ:', e); }
+  } catch(e){ return; }
+  const hasRoom1Key = keys.indexOf('carFlashcards_v1_r1') !== -1;
+  for (const k of keys){
+    let raw = null, obj = null;
+    try { raw = localStorage.getItem(k); if (!raw) continue; obj = JSON.parse(raw); } catch(e){ continue; }
+    if (!obj || typeof obj !== 'object') continue;
+    const room = (k === STORE_KEY) ? '1' : k.slice('carFlashcards_v1_r'.length);
+    if (!room) continue;
+    const hasImgs = stateHasDataImages(obj);
+    if (k === STORE_KEY && hasRoom1Key){
+      /* มีคีย์เฉพาะห้อง 1 อยู่แล้ว: แค่ตัดรูปเก่าออกจากคีย์รวมเดิม */
+      if (hasImgs){ try { localStorage.setItem(k, JSON.stringify(stripStateImages(obj))); } catch(e){} }
+      continue;
+    }
+    let existing = null;
+    try { existing = await idbGetRoom(room); } catch(e){ existing = null; }
+    const rawTs = Number(obj.updatedAt) || 0;
+    const existingTs = existing ? Math.max(Number(existing.updatedAt) || 0, Number(existing.data && existing.data.updatedAt) || 0) : 0;
+    try {
+      if (!existing || (hasImgs && rawTs >= existingTs)){
+        await idbPutRoom(room, obj, Date.now());
+      }
+      /* ตัดรูปออกจาก localStorage หลังย้ายเข้า IDB สำเร็จแล้วเท่านั้น (ถ้า IDB ใช้ไม่ได้ จะเก็บรูปเดิมไว้ไม่ให้หาย) */
+      if (hasImgs){ try { localStorage.setItem(k, JSON.stringify(stripStateImages(obj))); } catch(e){} }
+    } catch(e){
+      console.warn('ย้ายข้อมูลห้อง ' + room + ' เข้า IndexedDB ไม่สำเร็จ (ยังเก็บสำเนาเดิมใน localStorage):', e);
+    }
+  }
+}
+async function load(){
+  const room = currentRoom;
+  let idbRec = null;
+  try { idbRec = await idbGetRoom(room); } catch(e){ console.warn('อ่านข้อมูลจาก IndexedDB ไม่สำเร็จ:', e); }
+  if (room !== currentRoom) return;
+  let raw = null, usedKey = storeKeyFor(room);
+  try {
+    raw = localStorage.getItem(usedKey);
+    if (!raw && room === '1'){ usedKey = STORE_KEY; raw = localStorage.getItem(STORE_KEY); } // ข้อมูลชุดเก่าก่อนมีระบบห้อง
+  } catch(e){}
+  let lsObj = null;
+  try { if (raw) lsObj = JSON.parse(raw); } catch(e){ lsObj = null; }
+  const idbData = (idbRec && idbRec.data && typeof idbRec.data === 'object') ? idbRec.data : null;
+  const lsTs = lsObj ? (Number(lsObj.updatedAt) || 0) : 0;
+  const idbTs = idbData ? Math.max(Number(idbRec.updatedAt) || 0, Number(idbData.updatedAt) || 0) : 0;
+  let chosen = null, fromLS = false;
+  if (idbData && (!lsObj || lsTs <= idbTs)) chosen = idbData;
+  else if (lsObj){ chosen = lsObj; fromLS = true; }
+  else if (idbData) chosen = idbData;
+  if (!chosen) return;
+  state = stateFromObject(chosen);
+  if (fromLS && idbData) fillImagesFromState(state, idbData);
+  if (fromLS){
+    if (lsObj && stateHasDataImages(lsObj)){
+      /* ข้อมูลเก่าใน localStorage (มีรูปเต็ม) → ย้ายเข้า IndexedDB ก่อนแล้วค่อยตัดรูปออก */
+      const snap = cloneData(state);
+      try {
+        await idbPutRoom(room, snap, Date.now());
+        try { localStorage.setItem(usedKey, JSON.stringify(stripStateImages(snap))); } catch(e){}
+      } catch(e){ console.warn('ย้ายข้อมูลเข้า IndexedDB ไม่สำเร็จ (เก็บสำเนาเดิมไว้ก่อน):', e); }
+    } else {
+      /* localStorage ใหม่กว่า/ยังไม่มีใน IDB (เช่น ปิดแท็บก่อน IDB เขียนเสร็จ) → เขียนกลับเข้า IDB */
+      saveLocalOnlyFor(room, state);
+    }
+  }
 }
 
 /* ═══════════ ระบบซิงค์คลาวด์ใช้ร่วมกันหลายเครื่อง (Firestore เรียลไทม์) ═══════════
@@ -2197,8 +2392,10 @@ function maybeSeedEmptyRoom(){
 function startListeningToRoom(){
   if (!db){ setCloudStatus('ใช้ในเครื่องนี้ (ออฟไลน์)', 'err'); return; }
   if (unsubscribeFB) unsubscribeFB();
-  setCloudStatus('เชื่อมต่อห้อง ' + currentRoom + '…', 'saving');
+  const room = currentRoom;
+  setCloudStatus('เชื่อมต่อห้อง ' + room + '…', 'saving');
   unsubscribeFB = roomDocRef().onSnapshot(async doc => {
+    if (room !== currentRoom) return; // ข้าม snapshot ของห้องเดิมหลังสลับห้อง
     if (doc.exists){
       const data = doc.data();
       if (!data || data.app !== 'carFlashcards'){
@@ -2221,18 +2418,22 @@ function startListeningToRoom(){
     if (err && err.code === 'permission-denied') toast('Firestore ปฏิเสธการเข้าถึง (permission-denied) — ต้องตั้ง Rules ให้ collection "cyberpunk_rooms" อ่าน/เขียนได้', true);
   });
 }
-function changeFirebaseRoom(){
+async function changeFirebaseRoom(){
   const newRoom = cleanRoomName($('#roomInputUI').value);
   if (!newRoom){ toast('ใส่ชื่อห้องก่อน', true); return; }
   if (newRoom === currentRoom){ toast('กำลังใช้ห้องนี้อยู่แล้ว'); return; }
-  saveLocalOnly();
+  saveLocalOnly(); // บันทึกห้องเดิม (snapshot ถูกตัดไปแล้วก่อนเปลี่ยน currentRoom)
+  const seq = ++roomSwitchSeq;
+  if (unsubscribeFB){ try { unsubscribeFB(); } catch(e){} unsubscribeFB = null; }
+  clearTimeout(pendingTimer); clearTimeout(cloudSaveTimer);
   currentRoom = newRoom;
   imageCache = {}; uploadedSig = {}; serverImgSigs = {}; lastCloudUpdate = 0; lastPushedAt = 0; lastImgRev = null; pendingSnap = null;
   cloudPushQueued = false; syncBase = null;
   imgRev = loadImgRev(); lastImgRev = imgRev;
   try { const u = new URL(location.href); u.searchParams.set('room', currentRoom); history.replaceState(null, '', u.toString()); } catch(e){}
   state = defaultState();
-  load();
+  await load();
+  if (seq !== roomSwitchSeq) return; // มีการเปลี่ยนห้องซ้อนระหว่างโหลด
   stateDirty = loadDirty();
   initSyncMarks();
   applyDesign(); renderAll(); syncPosterForm(); syncShopInputs();
@@ -2937,11 +3138,27 @@ function compressImage(dataUrl, maxW, quality){
     img.src = dataUrl;
   });
 }
+/* บีบอัดรูปสำหรับเก็บในเครื่อง/คลาวด์: เริ่มที่ขนาด/คุณภาพที่กำหนด แล้วลดหลั่นลงถ้ายังเกินงบ */
+async function compressForStorage(dataUrl, maxW, quality){
+  const tries = [
+    [maxW, quality],
+    [Math.round(maxW * 0.88), Math.max(0.6, quality - 0.06)],
+    [Math.round(maxW * 0.75), Math.max(0.55, quality - 0.12)],
+    [Math.round(maxW * 0.62), 0.55]
+  ];
+  let best = dataUrl;
+  for (const [w, q] of tries){
+    const out = await compressImage(dataUrl, w, q);
+    if (out && out.length < best.length) best = out;
+    if (best.length <= IMG_STORAGE_BUDGET) break;
+  }
+  return best;
+}
 async function handleImageFile(file){
   try {
     toast('กำลังประมวลผลรูป…');
     let du = await readImageFile(file);
-    du = await compressImage(du, 1400, 0.84);
+    du = await compressForStorage(du, 1100, 0.8);
     edImage = du;
     paintEditorImage();
     toast('ใส่รูปเรียบร้อย ปรับแต่งต่อได้เลย');
@@ -3337,7 +3554,7 @@ async function applyCrop(){
   sw = Math.max(1, Math.min(nw - sx, sw));
   sh = Math.max(1, Math.min(nh - sy, sh));
   try {
-    const outW = Math.min(1400, sw);
+    const outW = Math.min(1100, sw);
     const outH = Math.max(1, Math.round(sh * outW / sw));
     const cv = document.createElement('canvas');
     cv.width = outW; cv.height = outH;
@@ -3345,8 +3562,12 @@ async function applyCrop(){
     ctx.imageSmoothingEnabled = true;
     ctx.imageSmoothingQuality = 'high';
     ctx.drawImage(img, sx, sy, sw, sh, 0, 0, outW, outH);
-    const out = cv.toDataURL('image/jpeg', 0.88);
+    let out = cv.toDataURL('image/jpeg', 0.82);
     if (!out || out.indexOf('data:image') !== 0) throw new Error('toDataURL failed');
+    if (out.length > IMG_STORAGE_BUDGET){
+      const smaller = await compressForStorage(out, Math.max(640, Math.round(outW * 0.85)), 0.74);
+      if (smaller && smaller.length < out.length) out = smaller;
+    }
     edImage = out;
     /* หลังครอปกรอบรูปใหม่แล้ว รีเซ็ตการซูม/เลื่อนโฟกัสให้กลับมาตรงกลาง */
     edFx.zoom = 100; edFx.panx = 0; edFx.pany = 0;
@@ -4390,12 +4611,27 @@ function resetAll(){
     toast('ล้างข้อมูลทั้งหมดแล้ว เริ่มใหม่ได้เลย');
   });
 }
+let storageEstInfo = null, storageEstBusy = false, lastStorageEstAt = 0;
+function fmtStorageBytes(b){
+  b = Number(b) || 0;
+  if (b >= 1048576) return (b / 1048576).toFixed(2) + ' MB';
+  if (b >= 1024) return Math.round(b / 1024) + ' KB';
+  return Math.round(b) + ' B';
+}
 function updateStorageInfo(){
   try {
-    const size = new Blob([localStorage.getItem(storeKey()) || '']).size;
-    const kb = size / 1024;
-    $('#storageInfo').textContent = 'ใช้พื้นที่ ' + (kb > 1024 ? (kb / 1024).toFixed(2) + ' MB' : Math.round(kb) + ' KB') + ' • ' + state.cars.length + ' คัน • ' + (state.products || []).length + ' สินค้า';
-    $('#storageBar').style.width = Math.min(100, kb / 50 * 100) + '%';
+    const lsSize = new Blob([localStorage.getItem(storeKey()) || '', localStorage.getItem(baseKey()) || '']).size;
+    const stateSize = new Blob([JSON.stringify(state)]).size;
+    const extra = storageEstInfo ? ' • เบราว์เซอร์ใช้ไป ' + fmtStorageBytes(storageEstInfo.usage) + (storageEstInfo.quota ? ' / ' + fmtStorageBytes(storageEstInfo.quota) : '') : '';
+    $('#storageInfo').textContent = 'ข้อมูลรวมรูป ' + fmtStorageBytes(stateSize) + ' • สำเนาย่อใน localStorage ' + fmtStorageBytes(lsSize) + extra + ' • ' + state.cars.length + ' คัน • ' + (state.products || []).length + ' สินค้า';
+    const pct = (storageEstInfo && storageEstInfo.quota) ? (storageEstInfo.usage / storageEstInfo.quota * 100) : (stateSize / (100 * 1048576) * 100);
+    $('#storageBar').style.width = Math.max(0, Math.min(100, pct)).toFixed(2) + '%';
+    if (!storageEstBusy && navigator.storage && navigator.storage.estimate && Date.now() - lastStorageEstAt > 5000){
+      storageEstBusy = true; lastStorageEstAt = Date.now();
+      navigator.storage.estimate().then(est => {
+        storageEstInfo = { usage: Number(est && est.usage) || 0, quota: Number(est && est.quota) || 0 };
+      }).catch(() => {}).then(() => { storageEstBusy = false; updateStorageInfo(); });
+    }
   } catch(e){}
 }
 
@@ -4566,7 +4802,7 @@ function bindEvents(){
     try {
       toast('กำลังประมวลผลรูปสินค้า…');
       let du = await readImageFile(f);
-      du = await compressImage(du, 1200, 0.82);
+      du = await compressForStorage(du, 1000, 0.8);
       prImage = du; paintProdImage();
       toast('ใส่รูปสินค้าแล้ว');
     } catch(err){ toast(err.message || 'ใส่รูปไม่สำเร็จ', true); }
@@ -4759,8 +4995,10 @@ function syncShopInputs(){
 }
 
 /* ---------- เริ่มระบบ ---------- */
-function init(){
-  load();
+async function init(){
+  try { await migrateLegacyLocalStorage(); } catch(e){ console.warn('migrate legacy storage:', e); }
+  await load();
+  try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(function(){}); } catch(e){}
   stateDirty = loadDirty();
   initSyncMarks();
   autoReleaseExpired({ noRender: true, silent: true });
@@ -4788,7 +5026,8 @@ function init(){
   if (fbAuthReady) maybeStartCloud();
   else setCloudStatus('กำลังเชื่อมต่อ…', 'saving');
   setTimeout(function(){ if (!fbAuthReady && db) setCloudStatus('ออฟไลน์ — ใช้ข้อมูลในเครื่องได้ต่อ', 'err'); }, 10000);
-  window.addEventListener('beforeunload', function(){ try { saveLocalOnly(); } catch(e){} });
+  window.addEventListener('beforeunload', flushLocalOnUnload);
+  window.addEventListener('pagehide', flushLocalOnUnload);
 }
 init();
 </script>
