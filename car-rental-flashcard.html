@@ -267,6 +267,26 @@ details[open] summary::after{transform:rotate(180deg)}
 .pcanvasbox{background:var(--panel);border:1px solid var(--panel-line);border-radius:18px;padding:18px;backdrop-filter:blur(8px);position:sticky;top:86px}
 @media(max-width:1020px){.pcanvasbox{position:static}}
 .pcanvasbox canvas{width:100%;height:auto;display:block;border-radius:10px;box-shadow:0 18px 50px rgba(0,0,0,.55)}
+.poster-canvas-wrap{position:relative;line-height:0}
+.poster-pick-ring{position:absolute;pointer-events:none;z-index:2;box-sizing:border-box;border:3px solid var(--accent);border-radius:12px;box-shadow:0 0 0 3px rgba(0,0,0,.65),0 0 26px color-mix(in srgb,var(--accent) 75%,transparent);transition:left .14s,top .14s,width .14s,height .14s}
+.poster-hint{font-size:12px;color:var(--sub);font-weight:600;line-height:1.55;margin:-4px 0 10px}
+.poster-quick{margin-top:14px;background:rgba(255,255,255,.045);border:1px solid color-mix(in srgb,var(--accent) 45%,var(--panel-line));border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:10px;line-height:1.45;box-shadow:0 10px 30px rgba(0,0,0,.3)}
+.poster-quick[hidden]{display:none}
+.pq-head{display:flex;align-items:center;gap:10px}
+.pq-thumb{width:76px;height:50px;object-fit:cover;border-radius:9px;border:1px solid var(--panel-line);background:#0b1020;flex:none}
+.pq-meta{flex:1;min-width:0}
+.pq-name{font-size:14.5px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pq-statusrow{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:4px;font-size:12px}
+.pq-rentinfo{font-size:11.5px;color:var(--sub);margin-top:3px;line-height:1.5}
+.pq-rentinfo[hidden]{display:none}
+.pq-close{flex:none;padding:5px 9px;font-size:12px;line-height:1}
+.pq-platerow{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.pq-platerow[hidden]{display:none}
+.pq-platelabel{font-size:11.5px;color:var(--sub);font-weight:800;letter-spacing:.2px}
+.pq-plate{display:inline-flex;align-items:center;justify-content:center;min-width:160px;padding:5px 18px;border-radius:8px;background:linear-gradient(180deg,#f8fafc,#dbe3ee);color:#0f172a;border:2px solid #64748b;box-shadow:0 2px 0 #94a3b8,0 5px 12px rgba(0,0,0,.35);font-size:22px;font-weight:900;letter-spacing:.6px;line-height:1.3;white-space:nowrap;font-variant-numeric:tabular-nums}
+.pq-plate.none{background:rgba(255,255,255,.05);color:var(--sub);border:1px dashed var(--panel-line);box-shadow:none;font-size:12.5px;font-weight:700;letter-spacing:0;min-width:0;padding:8px 12px;white-space:normal}
+.pq-actions{display:flex;gap:7px;flex-wrap:wrap}
+.pq-actions .btn.sm{padding:7px 11px;font-size:12px}
 .linkbox{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
 .linkbox input{flex:1;min-width:200px;background:rgba(0,0,0,.3);border:1px solid var(--panel-line);border-radius:10px;padding:9px 12px;font-size:13px;color:#86efac;outline:none}
 .dcstep{font-size:12.5px;color:var(--sub);line-height:1.6;padding:3px 0}
@@ -343,6 +363,30 @@ details[open] summary::after{transform:rotate(180deg)}
 .plateHint{font-size:12px;font-weight:600;text-align:center}
 .plateHint.ok{color:#4ade80}
 .plateHint.warn{color:#fbbf24}
+
+/* ============ โมดัลครอปรูป ============ */
+.cropwrap{display:flex;justify-content:center;align-items:center;background:rgba(0,0,0,.35);border-radius:14px;padding:10px;overflow:hidden;min-height:200px}
+.cropstage{position:relative;display:inline-block;overflow:hidden;border-radius:8px;background:#000;line-height:0;touch-action:none;user-select:none;-webkit-user-select:none}
+.cropstage img{display:block;width:100%;height:100%;pointer-events:none;user-select:none;-webkit-user-drag:none}
+.cropbox{position:absolute;border:2px solid #fff;box-shadow:0 0 0 9999px rgba(0,0,0,.6);cursor:move;touch-action:none;box-sizing:border-box}
+.cropbox::before,.cropbox::after{content:"";position:absolute;pointer-events:none}
+.cropbox::before{left:33.33%;right:33.33%;top:0;bottom:0;border-left:1px solid rgba(255,255,255,.45);border-right:1px solid rgba(255,255,255,.45)}
+.cropbox::after{top:33.33%;bottom:33.33%;left:0;right:0;border-top:1px solid rgba(255,255,255,.45);border-bottom:1px solid rgba(255,255,255,.45)}
+.cropbox .ch{position:absolute;width:18px;height:18px;background:#fff;border-radius:50%;box-shadow:0 1px 5px rgba(0,0,0,.7);touch-action:none;z-index:2}
+.cropbox .ch.nw{left:0;top:0;transform:translate(-50%,-50%);cursor:nwse-resize}
+.cropbox .ch.n{left:50%;top:0;transform:translate(-50%,-50%);cursor:ns-resize}
+.cropbox .ch.ne{left:100%;top:0;transform:translate(-50%,-50%);cursor:nesw-resize}
+.cropbox .ch.e{left:100%;top:50%;transform:translate(-50%,-50%);cursor:ew-resize}
+.cropbox .ch.se{left:100%;top:100%;transform:translate(-50%,-50%);cursor:nwse-resize}
+.cropbox .ch.s{left:50%;top:100%;transform:translate(-50%,-50%);cursor:ns-resize}
+.cropbox .ch.sw{left:0;top:100%;transform:translate(-50%,-50%);cursor:nesw-resize}
+.cropbox .ch.w{left:0;top:50%;transform:translate(-50%,-50%);cursor:ew-resize}
+.cropbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
+.croplab{font-size:13px;font-weight:700;color:var(--sub)}
+.crop-ratio.on{background:var(--accent);color:var(--btn-text);border-color:transparent}
+.cropsize{margin-left:auto;font-size:12px;color:var(--sub);font-weight:600}
+.crophint{font-size:12px;color:var(--sub);line-height:1.55;margin-top:8px;text-align:center}
+.cropopenrow{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:8px}
 
 /* Confirm + Toast */
 #confirmModal .mbox{width:min(420px,100%);text-align:center;padding:26px 22px}
@@ -581,8 +625,28 @@ body:fullscreen .hero{padding-top:26px}
       </details>
     </div>
     <div class="pcanvasbox">
-      <h3 style="font-size:16px;font-weight:800;margin-bottom:12px">ตัวอย่างโปสเตอร์ (ภาพจริงตามขนาดที่เลือก)</h3>
-      <canvas id="posterCanvas" width="1920" height="1080"></canvas>
+      <h3 style="font-size:16px;font-weight:800;margin-bottom:8px">ตัวอย่างโปสเตอร์ (ภาพจริงตามขนาดที่เลือก)</h3>
+      <div class="poster-hint" id="posterClickHint">💡 คลิกรถบนภาพเพื่อ ติดเช่า / คืนรถ / แก้ไข และดูทะเบียนแบบชัด ๆ ได้ในหน้านี้เลย</div>
+      <div class="poster-canvas-wrap" id="posterCanvasWrap">
+        <canvas id="posterCanvas" width="1920" height="1080"></canvas>
+        <div class="poster-pick-ring" id="posterPickRing" hidden></div>
+      </div>
+      <div class="poster-quick" id="posterQuickPanel" hidden>
+        <div class="pq-head">
+          <img class="pq-thumb" id="pqThumb" alt="">
+          <div class="pq-meta">
+            <div class="pq-name" id="pqName"></div>
+            <div class="pq-statusrow" id="pqStatusRow"></div>
+            <div class="pq-rentinfo" id="pqRentInfo" hidden></div>
+          </div>
+          <button class="btn sm ghost pq-close" id="pqClose" type="button" title="ปิด">✕</button>
+        </div>
+        <div class="pq-platerow" id="pqPlateRow">
+          <span class="pq-platelabel">ทะเบียนรถ</span>
+          <span class="pq-plate" id="pqPlate"></span>
+        </div>
+        <div class="pq-actions" id="pqActions"></div>
+      </div>
     </div>
   </div>
 </section>
@@ -721,6 +785,7 @@ body:fullscreen .hero{padding-top:26px}
         <button class="btn accent sm" id="btnJoinRoom">เข้าร่วมห้อง</button>
         <button class="btn sm" id="btnCopyRoom" title="คัดลอกลิงก์ห้องนี้ส่งให้เพื่อน — เปิดแล้วใช้ข้อมูลชุดเดียวกันทันที">ลิงก์ห้อง</button>
         <button class="btn sm violet" id="btnForcePush">เซฟขึ้นคลาวด์เดี๋ยวนี้</button>
+        <button class="btn sm" id="btnRepairImages" title="ตรวจรูปในเครื่องแล้วอัปโหลดรูปที่หาย/เสียบนคลาวด์กลับขึ้นไป (กดจากเครื่องที่ยังเห็นรูปอยู่)">ซ่อมรูปที่หาย</button>
       </div>
       <div id="cloudDetail" style="font-size:12.5px;color:var(--sub);margin-top:10px">กำลังเชื่อมต่อ…</div>
     </div>
@@ -770,6 +835,10 @@ body:fullscreen .hero{padding-top:26px}
           <div class="lbl" id="dropLabel">คลิกเลือกรูป หรือลากรูปมาวางที่นี่<br><span style="font-size:11px;opacity:.7">(ระบบบีบอัดรูปให้เบาอัตโนมัติ)</span></div>
         </div>
         <input type="file" id="imgInput" accept="image/*" hidden>
+        <div class="cropopenrow">
+          <button class="btn sm" id="btnOpenCrop" type="button" title="ตัดขอบรูปและจัดให้จุดสนใจอยู่กลางเฟรม">✂ ครอป / จัดกลางรูป</button>
+          <span style="font-size:12px;color:var(--sub)">ตัดขอบรูป เลือกสัดส่วน แล้วลากกรอบเพื่อจัดให้รูปอยู่กลางเฟรม</span>
+        </div>
         <div class="urlrow">
           <input class="inp" id="imgUrl" placeholder="หรือวางลิงก์รูป เช่น ลิงก์จาก Discord (https://...)">
           <button class="btn sm" id="btnUrl" title="ใช้ลิงก์นี้เป็นรูปรถ">ใช้ลิงก์</button>
@@ -856,6 +925,50 @@ body:fullscreen .hero{padding-top:26px}
       <button class="btn danger sm" id="prDelete" style="display:none;margin-right:auto">ลบสินค้านี้</button>
       <button class="btn ghost" onclick="closeProdEditor()">ยกเลิก</button>
       <button class="btn accent" id="prSave">บันทึก</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ โมดัลครอปรูป ═══════════ -->
+<div class="modal" id="cropModal">
+  <div class="mbox" style="width:min(820px,100%)">
+    <div class="mhead"><h3>✂ ครอปรูป / จัดกลางรูป</h3><button class="mclose" onclick="closeCrop()">×</button></div>
+    <div class="mbody single">
+      <div>
+        <div class="cropwrap">
+          <div class="cropstage" id="cropStage">
+            <img id="cropImg" alt="รูปที่จะครอป" draggable="false">
+            <div class="cropbox" id="cropBox">
+              <i class="ch nw" data-ch="nw"></i>
+              <i class="ch n" data-ch="n"></i>
+              <i class="ch ne" data-ch="ne"></i>
+              <i class="ch e" data-ch="e"></i>
+              <i class="ch se" data-ch="se"></i>
+              <i class="ch s" data-ch="s"></i>
+              <i class="ch sw" data-ch="sw"></i>
+              <i class="ch w" data-ch="w"></i>
+            </div>
+          </div>
+        </div>
+        <div class="cropbar">
+          <span class="croplab">สัดส่วน:</span>
+          <button type="button" class="btn sm crop-ratio" data-cratio="free">อิสระ</button>
+          <button type="button" class="btn sm crop-ratio" data-cratio="16/9">16:9</button>
+          <button type="button" class="btn sm crop-ratio" data-cratio="4/3">4:3</button>
+          <button type="button" class="btn sm crop-ratio" data-cratio="3/2">3:2</button>
+          <button type="button" class="btn sm crop-ratio" data-cratio="1/1">1:1</button>
+        </div>
+        <div class="cropbar">
+          <button type="button" class="btn sm" id="btnCropCenter">จัดกลางรูป</button>
+          <button type="button" class="btn sm" id="btnCropFull">เต็มรูป</button>
+          <span id="cropSizeInfo" class="cropsize"></span>
+        </div>
+        <div class="crophint">ลากในกรอบเพื่อเลื่อนตำแหน่ง • ลากจุดมุมหรือขอบเพื่อปรับขนาด • สัดส่วนเริ่มต้นตามการตั้งค่า "สัดส่วนรูป" ของการ์ด</div>
+      </div>
+    </div>
+    <div class="mfoot">
+      <button class="btn ghost" onclick="closeCrop()">ยกเลิก</button>
+      <button class="btn accent" id="cropApply">✓ ใช้รูปที่ครอป</button>
     </div>
   </div>
 </div>
@@ -1035,6 +1148,8 @@ function defaultState(){
     cars: [],
     products: [],
     sales: [],
+    meta: {},                               // เวลาแก้ไขล่าสุดรายส่วน (shop/design/poster/posterProducts)
+    deleted: { cars:{}, products:{}, sales:{} }, // tombstone ของรายการที่ถูกลบ (id -> เวลาที่ลบ)
     updatedAt: 0,
     design: Object.assign({}, DEFAULT_DESIGN, { layout: Object.assign({}, DEFAULT_DESIGN.layout), playout: Object.assign({}, DEFAULT_DESIGN.playout) }),
     poster: normalizePoster(null),
@@ -1050,7 +1165,9 @@ function saveLocalOnly(){
   catch(e){ console.warn('บันทึกลงเครื่องไม่สำเร็จ (พื้นที่เต็ม):', e); toast('พื้นที่เบราว์เซอร์เต็ม ลองลบรูปเก่าหรือส่งออกไฟล์ก่อน', true); }
 }
 function save(){
-  state.updatedAt = Math.max(Date.now(), (Number(state.updatedAt) || 0) + 1);
+  const ts = Math.max(Date.now(), (Number(state.updatedAt) || 0) + 1);
+  state.updatedAt = ts;
+  markLocalChanges(ts);
   setDirty(true);
   saveLocalOnly();
   scheduleCloudPush();
@@ -1106,6 +1223,12 @@ function load(){
       if (Array.isArray(obj.cars)) state.cars = obj.cars.filter(c => c && typeof c === 'object' && c.name).map(migrateCar);
       if (Array.isArray(obj.products)) state.products = obj.products.filter(p => p && typeof p === 'object').map(migrateProduct);
       if (Array.isArray(obj.sales)) state.sales = obj.sales.filter(s => s && typeof s === 'object').map(migrateSale);
+      if (obj.meta && typeof obj.meta === 'object') state.meta = Object.assign({}, obj.meta);
+      if (obj.deleted && typeof obj.deleted === 'object'){
+        ['cars','products','sales'].forEach(t => {
+          state.deleted[t] = (obj.deleted[t] && typeof obj.deleted[t] === 'object') ? Object.assign({}, obj.deleted[t]) : {};
+        });
+      }
       if (typeof obj.updatedAt === 'number') state.updatedAt = obj.updatedAt;
       if (obj.design && typeof obj.design === 'object'){
         state.design = Object.assign(state.design, obj.design);
@@ -1170,7 +1293,11 @@ function setDirty(v){
   stateDirty = !!v;
   try { if (v) localStorage.setItem(dirtyKey(), '1'); else localStorage.removeItem(dirtyKey()); } catch(e){}
 }
-let imageCache = {}, uploadedSig = {}, pendingSnap = null, pendingTimer = null;
+let imageCache = {}, uploadedSig = {}, serverImgSigs = {}, pendingSnap = null, pendingTimer = null;
+let itemMarks = {}, sectionMarks = {};          // ลายนิ้วมือข้อมูลล่าสุดที่ซิงก์แล้ว ใช้ตรวจว่าอะไรถูกแก้ในเครื่อง
+let cloudPushing = false, cloudPushQueued = false, applyingRemote = false;
+let syncBase = null;                            // สถานะคลาวด์ล่าสุดที่ซิงก์แล้ว (compact ไม่เก็บ data URL) ใช้เป็น base ของ 3-way merge
+let stateRev = 0;                               // นับทุกครั้งที่ state ในเครื่องถูกแก้ เพื่อตรวจการแก้ระหว่างรอ transaction
 const seededRooms = {};
 
 function roomDocRef(){ return db.collection('cyberpunk_rooms').doc('carflash_' + currentRoom); }
@@ -1204,123 +1331,779 @@ function splitChunks(str){
   for (let i = 0; i < str.length; i += 700000) out.push(str.slice(i, i + 700000));
   return out;
 }
-async function uploadImageDoc(imgId, dataUrl){
-  if (!imgId) return;
-  if (uploadedSig[imgId] === dataUrl.length) return; // อัปโหลดชิ้นนี้ไปแล้ว ข้าม
+/* ---------- ตัวช่วยเรื่องรูป: placeholder ต้องไม่ถูกเก็บ/อัปโหลดเป็นรูปจริง ---------- */
+function isPlaceholderImg(v){ return typeof v === 'string' && v.indexOf('data:image/svg+xml') === 0; }
+function isUsableImg(v){ return typeof v === 'string' && v.length > 0 && !isPlaceholderImg(v) && (v.indexOf('http') === 0 || v.indexOf('data:') === 0); }
+function simpleHash(str){ let h = 5381; for (let i = 0; i < str.length; i++) h = ((h * 33) ^ str.charCodeAt(i)) | 0; return (h >>> 0).toString(36); }
+function imgSignature(dataUrl){ return dataUrl ? ('s' + dataUrl.length.toString(36) + '_' + simpleHash(dataUrl)) : ''; }
+/* ข้อมูลรูปของรายการ: id = imgId, sig = ลายนิ้วมือเนื้อรูป (data) หรือ url:... (ลิงก์ภายนอก) */
+function imgRefOf(item){
+  item = item || {};
+  const img = (typeof item.image === 'string' && !isPlaceholderImg(item.image)) ? item.image : '';
+  if (/^https?:\/\//i.test(img)) return { id:'', sig:'url:' + img, url:img };
+  if (img.indexOf('data:') === 0){
+    const sig = item.imgSig || imgSignature(img);
+    return { id:item.imgId || '', sig, url:'' };
+  }
+  return { id:item.imgId || '', sig:item.imgSig || '', url:'' };
+}
+function sameImgRef(a, b){
+  if (!a || !b) return false;
+  if (a.id || b.id){
+    if (a.id !== b.id) return false;
+    if (a.sig && b.sig) return a.sig === b.sig;
+    return true; // ฝั่งที่ไม่มีข้อมูลรูป (มีแค่ imgId) ถือว่าอ้างอิงรูปเดียวกัน
+  }
+  return a.sig === b.sig;
+}
+function imgChanged(ref, base){
+  if (!base) return true;
+  if (!sameImgRef(ref, base)) return true;
+  if (!base.sig && ref.sig) return true; // เดิมไม่มีรูป/ไม่รู้ sig ตอนนี้มีแล้ว
+  return false;
+}
+/* เติม imgId/imgSig ให้รายการที่มีรูป data: จริง (ไม่แตะ placeholder และไม่ล้าง imgId ของรูปที่ยังโหลดไม่มา) */
+function ensureItemImgMeta(it){
+  if (!it) return;
+  const img = it.image || '';
+  if (img.indexOf('data:') === 0 && !isPlaceholderImg(img)){
+    if (!it.imgId) it.imgId = newImgId();
+    const sig = imgSignature(img);
+    if (it.imgSig !== sig) it.imgSig = sig;
+  } else if (/^https?:\/\//i.test(img) || isPlaceholderImg(img)){
+    if (it.imgId) delete it.imgId;
+    if (it.imgSig) delete it.imgSig;
+  }
+}
+/* เปลี่ยนรูปเมื่อไรให้สร้าง imgId ใหม่ (รูปใหม่ไม่ไปเขียนทับรูปเดิมที่คนอื่นอาจยังอ้างอยู่) */
+function applyImageChange(target, newImage, prevImage){
+  if (!target) return;
+  newImage = newImage || '';
+  if (newImage !== (prevImage || '')){
+    if (isUsableImg(newImage) && newImage.indexOf('data:') === 0){
+      target.imgId = newImgId();
+      target.imgSig = imgSignature(newImage);
+    } else {
+      delete target.imgId;
+      delete target.imgSig;
+    }
+  } else {
+    ensureItemImgMeta(target);
+  }
+}
+function ensureImgIdsOn(st){
+  if (!st) return;
+  (st.cars || []).forEach(ensureItemImgMeta);
+  (st.products || []).forEach(ensureItemImgMeta);
+}
+function ensureImgIds(){ ensureImgIdsOn(state); }
+
+/* ---------- base snapshot (compact) สำหรับ 3-way merge ---------- */
+function baseKey(){ return 'carflash_base_v1_r' + currentRoom; }
+function loadSyncBase(){
+  try {
+    const raw = localStorage.getItem(baseKey());
+    if (!raw) return null;
+    const b = JSON.parse(raw);
+    if (b && b.app === 'carFlashBase' && b.v === 1 && b.data && typeof b.data === 'object') return b.data;
+  } catch(e){}
+  return null;
+}
+function saveSyncBase(base){
+  syncBase = base || null;
+  try {
+    if (syncBase) localStorage.setItem(baseKey(), JSON.stringify({ app:'carFlashBase', v:1, savedAt:Date.now(), data:syncBase }));
+    else localStorage.removeItem(baseKey());
+  } catch(e){ console.warn('เก็บ base snapshot ไม่สำเร็จ (ข้ามได้):', e); }
+}
+function cloneData(v){ return v === undefined ? undefined : JSON.parse(JSON.stringify(v)); }
+function compactBaseItem(item){
+  if (!item || typeof item !== 'object') return null;
+  const o = {};
+  Object.keys(item).forEach(k => {
+    if (k === 'image' || k === 'imgId' || k === 'imgSig' || k === 'updatedAt') return;
+    if (item[k] !== undefined) o[k] = cloneData(item[k]);
+  });
+  const ref = imgRefOf(item);
+  if (ref.sig && ref.sig.indexOf('url:') === 0){
+    o.image = ref.url || ref.sig.slice(4);
+  } else {
+    o.image = '';
+    if (ref.id) o.imgId = ref.id;
+    if (ref.sig) o.imgSig = ref.sig;
+  }
+  return o;
+}
+function compactBaseItems(arr){
+  const map = {};
+  (arr || []).forEach(it => { if (it && it.id) map[it.id] = compactBaseItem(it); });
+  return map;
+}
+function compactBaseFromState(st){
+  st = st || {};
+  return {
+    shop: cloneData(st.shop || {}),
+    design: cloneData(st.design || {}),
+    poster: cloneData(st.poster || {}),
+    posterProducts: cloneData(st.posterProducts || {}),
+    cars: compactBaseItems(st.cars),
+    products: compactBaseItems(st.products),
+    sales: compactBaseItems(st.sales),
+    meta: cloneData(st.meta || {}),
+    deleted: cloneData(st.deleted || { cars:{}, products:{}, sales:{} }),
+    updatedAt: Number(st.updatedAt) || 0,
+  };
+}
+/* สร้าง base จากเอกสารคลาวด์ดิบ (ไม่เติมรูปจาก cache — เก็บแค่ imgId/imgSig/ลิงก์ที่มีในเอกสาร) */
+function compactBaseFromDoc(data){
+  if (!data || typeof data !== 'object') return null;
+  const cars = (Array.isArray(data.cars) ? data.cars : []).filter(c => c && typeof c === 'object' && c.name).map(c => migrateCar(Object.assign({}, c)));
+  const products = (Array.isArray(data.products) ? data.products : []).filter(p => p && typeof p === 'object').map(p => migrateProduct(Object.assign({}, p)));
+  const sales = (Array.isArray(data.sales) ? data.sales : []).filter(s => s && typeof s === 'object').map(s => migrateSale(Object.assign({}, s)));
+  const shop = Object.assign({}, defaultState().shop, (data.shop && typeof data.shop === 'object') ? data.shop : {});
+  const design = Object.assign({}, DEFAULT_DESIGN, (data.design && typeof data.design === 'object') ? data.design : {});
+  design.layout = Object.assign({}, DEFAULT_DESIGN.layout, design.layout || {});
+  design.playout = Object.assign({}, DEFAULT_DESIGN.playout, design.playout || {});
+  return compactBaseFromState({
+    shop, design,
+    poster: normalizePoster(data.poster),
+    posterProducts: normalizePosterProducts(data.posterProducts),
+    cars, products, sales,
+    meta: data.meta || {},
+    deleted: data.deleted || { cars:{}, products:{}, sales:{} },
+    updatedAt: data.lastUpdate || 0,
+  });
+}
+
+async function uploadImageDoc(imgId, dataUrl, sig){
+  if (!imgId || !isUsableImg(dataUrl)) return false;
+  const srcSig = sig || imgSignature(dataUrl);
   const small = await downscaleForFirestore(dataUrl);
   if (small.length >= 950000) throw new Error('รูปใหญ่เกินไปแม้บีบอัดแล้ว (' + Math.round(small.length / 1024) + 'KB)');
-  const parts = splitChunks(small);
   const imgRef = imagesColRef().doc(imgId);
   const oldSnap = await imgRef.get().catch(() => null);
-  const oldN = (oldSnap && oldSnap.exists && oldSnap.data().n) || 0;
+  const oldData = (oldSnap && oldSnap.exists) ? (oldSnap.data() || {}) : null;
+  if (oldData && oldData.sig === srcSig && (oldData.n || 0) > 0){
+    imageCache[imgId] = small; serverImgSigs[imgId] = srcSig; uploadedSig[imgId] = srcSig;
+    return false;
+  }
+  const parts = splitChunks(small);
+  const oldN = (oldData && oldData.n) || 0;
   const batch = db.batch();
-  batch.set(imgRef, { n: parts.length, updatedAt: Date.now() }, { merge: true });
+  batch.set(imgRef, { n: parts.length, sig: srcSig, updatedAt: Date.now() }, { merge: true });
   parts.forEach((p, i) => batch.set(imgRef.collection('parts').doc(('0000' + i).slice(-4)), { d: p }));
   for (let i = parts.length; i < oldN; i++) batch.delete(imgRef.collection('parts').doc(('0000' + i).slice(-4)));
   await batch.commit();
   imageCache[imgId] = small;
-  uploadedSig[imgId] = small.length;
+  serverImgSigs[imgId] = srcSig;
+  uploadedSig[imgId] = srcSig;
   imgRev++; saveImgRev();
+  return true;
 }
 async function loadAllImages(){
-  const out = {};
+  const out = {}, sigs = {};
   const snap = await imagesColRef().get();
   for (const d of snap.docs || []){
-    const n = (d.data() && d.data().n) || 0;
+    const dd = d.data() || {};
+    const n = dd.n || 0;
     if (!n) continue;
     const psnap = await d.ref.collection('parts').orderBy(firebase.firestore.FieldPath.documentId()).get();
     let s = '';
     psnap.forEach(p => { s += (p.data() && p.data().d) || ''; });
-    if (s) out[d.id] = s;
+    if (s){ out[d.id] = s; sigs[d.id] = dd.sig || imgSignature(s); }
   }
   imageCache = out;
+  serverImgSigs = sigs;
   return out;
 }
-async function deleteOrphanImages(usedIds){
+/* ลบรูปกำพร้าแบบปลอดภัย: เฉพาะที่เก่ากว่า minAge (ค่าเริ่มต้น 7 วัน) — ไม่ลบทันทีทุกครั้งที่ push */
+async function deleteOrphanImages(usedIds, minAgeMs){
   try {
+    const age = (typeof minAgeMs === 'number') ? minAgeMs : 7 * 864e5;
     const snap = await imagesColRef().get();
+    const now = Date.now();
     const batch = db.batch();
     let has = false;
     snap.forEach(d => {
       if (!usedIds[d.id]){
-        const n = (d.data() && d.data().n) || 0;
+        const dd = d.data() || {};
+        const ts = Number(dd.updatedAt) || 0;
+        if (age > 0 && (!ts || now - ts < age)) return; // ยังใหม่อยู่/ไม่รู้เวลา → เก็บไว้ก่อน กันรูปที่เพื่อนเพิ่งอัปโหลดหาย
+        const n = dd.n || 0;
         for (let i = 0; i < n; i++) batch.delete(d.ref.collection('parts').doc(('0000' + i).slice(-4)));
         batch.delete(d.ref);
         has = true;
       }
     });
     if (has){ await batch.commit(); imgRev++; saveImgRev(); }
-  } catch(e){ console.warn('ลบรูปกำพร้าไม่สำเร็จ (ข้ามได้)', e); }
+    return has;
+  } catch(e){ console.warn('ลบรูปกำพร้าไม่สำเร็จ (ข้ามได้)', e); return false; }
 }
-function ensureImgIds(){
-  state.cars.forEach(c => {
-    if (c.image && c.image.indexOf('data:') === 0 && !c.imgId) c.imgId = newImgId();
-  });
-  (state.products || []).forEach(p => {
-    if (p.image && p.image.indexOf('data:') === 0 && !p.imgId) p.imgId = newImgId();
-  });
-}
-function fallbackImages(){
+function fallbackImagesFrom(st){
   const map = {};
-  state.cars.forEach(c => { if (c.imgId && c.image) map[c.imgId] = c.image; });
-  (state.products || []).forEach(p => { if (p.imgId && p.image) map[p.imgId] = p.image; });
+  ((st && st.cars) || []).forEach(c => { if (c.imgId && isUsableImg(c.image) && c.image.indexOf('data:') === 0) map[c.imgId] = c.image; });
+  ((st && st.products) || []).forEach(p => { if (p.imgId && isUsableImg(p.image) && p.image.indexOf('data:') === 0) map[p.imgId] = p.image; });
   return map;
 }
+function fallbackImages(){ return fallbackImagesFrom(state); }
+
+/* ═══════════ ตัวช่วย merge ข้อมูลหลายคน (แก้ทีละรายการ ไม่เขียนทับทั้งก้อน) ═══════════ */
+const SYNC_SECTIONS = ['shop','design','poster','posterProducts'];
+function itemSyncSig(item){
+  if (!item || typeof item !== 'object') return '';
+  const o = Object.assign({}, item);
+  delete o.updatedAt; // ไม่นับเวลาที่ระบบประทับเองเป็นเนื้อหาที่ผู้ใช้แก้
+  return JSON.stringify(o);
+}
+function refreshSyncMarks(){
+  itemMarks = {}; sectionMarks = {};
+  ['cars','products','sales'].forEach(type => {
+    (state[type] || []).forEach(it => { if (it && it.id) itemMarks[type + ':' + it.id] = itemSyncSig(it); });
+  });
+  SYNC_SECTIONS.forEach(sec => { sectionMarks[sec] = JSON.stringify(state[sec] == null ? null : state[sec]); });
+}
+/* เรียกตอนโหลดข้อมูล: ตั้ง baseline ให้ตรงกับ state ปัจจุบัน (ถ้ามี dirty ค้างจากออฟไลน์ ให้ประทับเวลาเดิมไว้กันของหาย) */
+function initSyncMarks(){
+  itemMarks = {}; sectionMarks = {};
+  state.meta = state.meta || {};
+  state.deleted = state.deleted || {};
+  ['cars','products','sales'].forEach(t => { state.deleted[t] = (state.deleted[t] && typeof state.deleted[t] === 'object') ? state.deleted[t] : {}; });
+  ensureImgIdsOn(state);
+  syncBase = loadSyncBase();
+  if (stateDirty){
+    const ts = Number(state.updatedAt) || Date.now();
+    ['cars','products','sales'].forEach(type => {
+      (state[type] || []).forEach(it => { if (it && it.id && !it.updatedAt) it.updatedAt = ts; });
+    });
+    SYNC_SECTIONS.forEach(sec => { if (!state.meta[sec]) state.meta[sec] = ts; });
+  }
+  refreshSyncMarks();
+}
+/* ตรวจว่ามีอะไรใน state เปลี่ยนไปจากที่ซิงก์ล่าสุดไหม → ประทับ updatedAt รายรายการ/รายส่วน แล้วคืน true ถ้ามี */
+function markLocalChanges(ts){
+  ts = Number(ts) || Date.now();
+  state.meta = state.meta || {};
+  state.deleted = state.deleted || {};
+  let any = false;
+  const cut = Date.now() - 60 * 864e5;
+  ['cars','products','sales'].forEach(type => {
+    const arr = Array.isArray(state[type]) ? state[type] : [];
+    if (!state.deleted[type] || typeof state.deleted[type] !== 'object') state.deleted[type] = {};
+    const seen = {};
+    arr.forEach(it => {
+      if (!it || !it.id) return;
+      seen[it.id] = true;
+      const mk = type + ':' + it.id;
+      const sig = itemSyncSig(it);
+      if (itemMarks[mk] !== sig){
+        it.updatedAt = ts;
+        itemMarks[mk] = sig;
+        if (state.deleted[type][it.id]) delete state.deleted[type][it.id];
+        any = true;
+      }
+    });
+    Object.keys(itemMarks).forEach(k => {
+      if (k.indexOf(type + ':') !== 0) return;
+      const id = k.slice(type.length + 1);
+      if (seen[id]) return;
+      delete itemMarks[k];
+      state.deleted[type][id] = Math.max(Number(state.deleted[type][id]) || 0, ts);
+      any = true;
+    });
+    Object.keys(state.deleted[type]).forEach(id => {
+      if ((Number(state.deleted[type][id]) || 0) < cut) delete state.deleted[type][id];
+    });
+  });
+  SYNC_SECTIONS.forEach(sec => {
+    const sig = JSON.stringify(state[sec] == null ? null : state[sec]);
+    if (sectionMarks[sec] !== sig){
+      state.meta[sec] = ts;
+      sectionMarks[sec] = sig;
+      any = true;
+    }
+  });
+  if (any) stateRev++;
+  return any;
+}
+function remoteDocNeedsImages(data){
+  let need = false;
+  const chk = it => {
+    if (need || !it) return;
+    if (it.imgId && !isUsableImg(it.image) && !imageCache[it.imgId]) need = true;
+  };
+  (Array.isArray(data.cars) ? data.cars : []).forEach(chk);
+  (Array.isArray(data.products) ? data.products : []).forEach(chk);
+  return need;
+}
+async function ensureRemoteImages(data){
+  const remoteRev = (typeof data.imgRev === 'number') ? data.imgRev : null;
+  let need = remoteRev === null || lastImgRev === null || remoteRev !== lastImgRev;
+  if (!need && remoteDocNeedsImages(data)) need = true;
+  if (need){
+    await loadAllImages();
+    if (remoteRev !== null){ lastImgRev = remoteRev; imgRev = Math.max(imgRev, remoteRev); saveImgRev(); }
+  }
+}
+/* ═══════════ 3-way merge: เทียบ base (คลาวด์ล่าสุดที่ซิงก์) กับ local และ remote รายฟิลด์/รายคีย์ ═══════════ */
+function itemTs(it){ if (!it) return 0; return Number(it.updatedAt) || Number(it.createdAt) || Number(it.at) || 0; }
+function isPlainObj(v){ return !!v && typeof v === 'object' && !Array.isArray(v); }
+function deepEq(a, b){
+  if (a === b) return true;
+  if (a == null || b == null) return a === b;
+  if (typeof a !== typeof b) return false;
+  if (Array.isArray(a) || Array.isArray(b)){
+    if (!Array.isArray(a) || !Array.isArray(b) || a.length !== b.length) return false;
+    for (let i = 0; i < a.length; i++) if (!deepEq(a[i], b[i])) return false;
+    return true;
+  }
+  if (typeof a === 'object'){
+    const ka = Object.keys(a), kb = Object.keys(b);
+    if (ka.length !== kb.length) return false;
+    for (const k of ka){ if (!Object.prototype.hasOwnProperty.call(b, k) || !deepEq(a[k], b[k])) return false; }
+    return true;
+  }
+  return false;
+}
+function canonicalVal(v){
+  if (v === undefined) return 'u';
+  if (v === null) return 'null';
+  if (Array.isArray(v)) return '[' + v.map(canonicalVal).join(',') + ']';
+  if (typeof v === 'object'){
+    const ks = Object.keys(v).filter(k => v[k] !== undefined).sort();
+    return '{' + ks.map(k => JSON.stringify(k) + ':' + canonicalVal(v[k])).join(',') + '}';
+  }
+  try { return JSON.stringify(v); } catch(e){ return String(v); }
+}
+function chooseByTs(l, r, lTs, rTs){
+  if (lTs > rTs) return 'l';
+  if (rTs > lTs) return 'r';
+  return canonicalVal(l) >= canonicalVal(r) ? 'l' : 'r'; // เวลาเท่ากัน: เลือกแบบตายตัวทุกเครื่องจะได้ผลตรงกัน
+}
+/* รวมค่าสองฝั่งเทียบกับ base: ฝั่งที่แก้ไปจาก base ถูกเก็บ / คนละฟิลด์คนละฝั่งรวมได้ทั้งคู่ / ฟิลด์เดียวกันชนกันใช้เวลาล่าสุด */
+function merge3(base, local, remote, ctx){
+  if (deepEq(local, remote)) return local;
+  if (deepEq(local, base)) return remote;
+  if (deepEq(remote, base)) return local;
+  if (isPlainObj(local) && isPlainObj(remote) && (base === undefined || base === null || isPlainObj(base))){
+    const b = isPlainObj(base) ? base : {};
+    const out = {};
+    const keys = new Set(Object.keys(b).concat(Object.keys(local)).concat(Object.keys(remote)));
+    keys.forEach(k => {
+      const v = merge3(b[k], local[k], remote[k], ctx);
+      if (v !== undefined) out[k] = v;
+    });
+    return out;
+  }
+  return chooseByTs(local, remote, ctx.lTs, ctx.rTs) === 'l' ? local : remote;
+}
+function stripItemForMerge(it){
+  if (!it) return undefined;
+  const o = {};
+  Object.keys(it).forEach(k => {
+    if (k === 'image' || k === 'imgId' || k === 'imgSig' || k === 'updatedAt') return;
+    if (it[k] !== undefined) o[k] = it[k];
+  });
+  return o;
+}
+function itemContentSig(it){
+  if (!it) return '';
+  const o = {};
+  Object.keys(it).forEach(k => {
+    if (k === 'updatedAt' || k === 'image' || k === 'imgId' || k === 'imgSig') return;
+    if (it[k] !== undefined) o[k] = it[k];
+  });
+  const ref = imgRefOf(it);
+  o.__imgRef = (ref.id || '') + '|' + (ref.sig || '');
+  return canonicalVal(o);
+}
+function mergeImageRefs(bItem, lItem, rItem, lTs, rTs){
+  const br = imgRefOf(bItem), lr = imgRefOf(lItem), rr = imgRefOf(rItem);
+  const lCh = imgChanged(lr, br), rCh = imgChanged(rr, br);
+  let side;
+  if (lCh && !rCh) side = 'l';
+  else if (rCh && !lCh) side = 'r';
+  else if (lCh && rCh){
+    if (sameImgRef(lr, rr)) side = 'l';
+    else side = chooseByTs(lr.sig || '', rr.sig || '', lTs, rTs) === 'l' ? 'l' : 'r';
+  } else {
+    side = chooseByTs(lr.sig || '', rr.sig || '', lTs, rTs);
+  }
+  const pickItem = side === 'l' ? lItem : rItem;
+  const pickRef = side === 'l' ? lr : rr;
+  const otherItem = side === 'l' ? rItem : lItem;
+  const otherRef = side === 'l' ? rr : lr;
+  let finalImg = isUsableImg(pickItem && pickItem.image) ? pickItem.image : '';
+  if (!finalImg && sameImgRef(pickRef, otherRef) && isUsableImg(otherItem && otherItem.image)) finalImg = otherItem.image;
+  if (!finalImg && pickRef.id) finalImg = imageCache[pickRef.id] || '';
+  if (pickRef.sig && pickRef.sig.indexOf('url:') === 0){
+    const url = pickRef.url || pickRef.sig.slice(4);
+    return { image: finalImg || url, imgId:'', imgSig:'' };
+  }
+  let id = pickRef.id || '', sig = pickRef.sig || '';
+  if (finalImg && finalImg.indexOf('data:') === 0 && (!sig || sig.indexOf('data:') !== 0)) sig = imgSignature(finalImg);
+  return { image: finalImg || '', imgId: id, imgSig: sig };
+}
+function mergeItem3(baseItem, lItem, rItem, lTs, rTs){
+  const bNorm = stripItemForMerge(baseItem), lNorm = stripItemForMerge(lItem), rNorm = stripItemForMerge(rItem);
+  const merged = merge3(bNorm, lNorm, rNorm, { lTs, rTs }) || {};
+  const img = mergeImageRefs(baseItem, lItem, rItem, lTs, rTs);
+  merged.image = img.image || '';
+  if (img.imgId) merged.imgId = img.imgId; else delete merged.imgId;
+  if (img.imgSig) merged.imgSig = img.imgSig; else delete merged.imgSig;
+  merged.updatedAt = Math.max(Number(lItem.updatedAt) || 0, Number(rItem.updatedAt) || 0, lTs, rTs);
+  if (!merged.id) merged.id = lItem.id || rItem.id;
+  return merged;
+}
+/* รวมรายการตาม id ด้วย 3-way ต่อฟิลด์ + tombstone; stampTs ใช้ตอน push เพื่อประทับเวลาสิ่งที่เราต้องดันขึ้นคลาวด์ */
+function mergeItemArrays(type, baseItems, localArr, localDeleted, remoteArr, remoteDeleted, stampTs){
+  baseItems = baseItems || {};
+  const localT = {}, remoteT = {}, tomb = {};
+  Object.keys(localDeleted || {}).forEach(id => { const t = Number(localDeleted[id]) || 0; if (t){ localT[id] = t; tomb[id] = Math.max(tomb[id] || 0, t); } });
+  Object.keys(remoteDeleted || {}).forEach(id => { const t = Number(remoteDeleted[id]) || 0; if (t){ remoteT[id] = t; tomb[id] = Math.max(tomb[id] || 0, t); } });
+  const localMap = new Map(), remoteMap = new Map(), localOrder = [], remoteOrder = [];
+  (localArr || []).forEach(it => { if (it && it.id && !localMap.has(it.id)){ localMap.set(it.id, it); localOrder.push(it.id); } });
+  (remoteArr || []).forEach(it => { if (it && it.id && !remoteMap.has(it.id)){ remoteMap.set(it.id, it); remoteOrder.push(it.id); } });
+  const ids = [], seenId = new Set();
+  const addId = id => { if (id && !seenId.has(id)){ seenId.add(id); ids.push(id); } };
+  localOrder.forEach(addId);
+  remoteOrder.forEach(addId);
+  Object.keys(baseItems).forEach(addId);
+  Object.keys(tomb).forEach(addId);
+  const out = [], finalTomb = {}, kept = new Set();
+  let localExtra = false;
+  const cut = Date.now() - 60 * 864e5;
+  const stamp = Number(stampTs) || 0;
+  ids.forEach(id => {
+    const l = localMap.get(id), r = remoteMap.get(id), b = baseItems[id];
+    const lTs = itemTs(l), rTs = itemTs(r);
+    const t = tomb[id] || 0;
+    let item = null;
+    if (l && r){
+      if (t && t >= Math.max(lTs, rTs)){ item = null; localExtra = true; }
+      else item = mergeItem3(b, l, r, lTs, rTs);
+    } else if (l && !r){
+      if (t && t >= lTs) item = null; // ถูกลบด้วย tombstone ที่ใหม่กว่า
+      else item = l; // ฝั่งคลาวด์ไม่มีแต่ไม่มี tombstone → เก็บไว้แล้วดันขึ้นไป (กันข้อมูลหาย)
+    } else if (!l && r){
+      if (t && t >= rTs){ item = null; localExtra = true; } // เราลบ/มี tombstone ใหม่กว่า แต่คลาวด์ยังมีอยู่ → ต้องดันการลบ
+      else item = r; // คลาวด์มีอย่างเดียว → เพิ่มเข้ามา (รวมถึงกู้คืนของที่หาย)
+    }
+    if (item){
+      const changedFromRemote = !r || itemContentSig(item) !== itemContentSig(r);
+      if (changedFromRemote){
+        localExtra = true;
+        if (stamp && stamp > (Number(item.updatedAt) || 0)) item.updatedAt = stamp;
+      }
+      out.push(item);
+      kept.add(id);
+      if (tomb[id] && tomb[id] <= itemTs(item)) delete tomb[id];
+    }
+  });
+  Object.keys(tomb).forEach(id => {
+    if (kept.has(id)) return;
+    const t = tomb[id];
+    if (!t) return;
+    const needPushTomb = (t > (remoteT[id] || 0)) || remoteMap.has(id);
+    let nt = t;
+    if (needPushTomb){ localExtra = true; if (stamp && stamp > nt) nt = stamp; }
+    if (nt >= cut) finalTomb[id] = nt;
+  });
+  let changed = out.length !== (localArr || []).length;
+  if (!changed){
+    const la = localArr || [];
+    for (let i = 0; i < out.length; i++){
+      const a = out[i], b = la[i];
+      if (a === b) continue;
+      if (a.id !== b.id || itemContentSig(a) !== itemContentSig(b) || (Number(a.updatedAt) || 0) !== (Number(b.updatedAt) || 0) || a.image !== b.image){ changed = true; break; }
+    }
+  }
+  const ltKeys = Object.keys(localT);
+  if (Object.keys(finalTomb).length !== ltKeys.length) changed = true;
+  else for (const id of ltKeys){ if (finalTomb[id] !== localT[id]){ changed = true; break; } }
+  return { items: out, deleted: finalTomb, changed, localExtra };
+}
+function normalizeSectionValue(sec, val){
+  if (sec === 'shop') return Object.assign({}, defaultState().shop, (val && typeof val === 'object') ? val : {});
+  if (sec === 'design'){
+    const nv = Object.assign({}, DEFAULT_DESIGN, (val && typeof val === 'object') ? val : {});
+    nv.layout = Object.assign({}, DEFAULT_DESIGN.layout, nv.layout || {});
+    nv.playout = Object.assign({}, DEFAULT_DESIGN.playout, nv.playout || {});
+    return nv;
+  }
+  if (sec === 'poster') return normalizePoster(val);
+  return normalizePosterProducts(val);
+}
+function fillRemoteItemImage(it, fb){
+  if (!isUsableImg(it.image) && it.imgId) it.image = imageCache[it.imgId] || (fb && fb[it.imgId]) || '';
+  if (!isUsableImg(it.image)) it.image = ''; // ห้าม placeholder/ขยะจากคลาวด์ค้างใน state
+  return it;
+}
+/* merge เอกสารคลาวด์เข้ากับ state ใดๆ (synchronous, ไม่ render/ไม่บันทึก/ไม่ push เอง) — ใช้ได้ทั้ง applyRemoteDoc และใน transaction */
+function mergeStateWithRemote(working, data, base, stampTs){
+  data = data || {};
+  working.meta = working.meta || {};
+  working.deleted = working.deleted || {};
+  ['cars','products','sales'].forEach(t => { if (!working.deleted[t] || typeof working.deleted[t] !== 'object') working.deleted[t] = {}; });
+  const fb = fallbackImagesFrom(working);
+  const remoteCars = (Array.isArray(data.cars) ? data.cars : []).filter(c => c && typeof c === 'object' && c.name).map(c => fillRemoteItemImage(migrateCar(Object.assign({}, c)), fb));
+  const remoteProducts = (Array.isArray(data.products) ? data.products : []).filter(p => p && typeof p === 'object').map(p => fillRemoteItemImage(migrateProduct(Object.assign({}, p)), fb));
+  const remoteSales = (Array.isArray(data.sales) ? data.sales : []).filter(s => s && typeof s === 'object').map(s => migrateSale(Object.assign({}, s)));
+  const remoteDeleted = (data.deleted && typeof data.deleted === 'object') ? data.deleted : {};
+  const remoteMeta = (data.meta && typeof data.meta === 'object') ? data.meta : {};
+  let changed = false, localExtra = false;
+  const doItems = (type, remoteArr) => {
+    const res = mergeItemArrays(type, (base && base[type]) || {}, working[type] || [], working.deleted[type] || {}, remoteArr, remoteDeleted[type] || {}, stampTs);
+    if (res.changed){ working[type] = res.items; changed = true; }
+    working.deleted[type] = res.deleted;
+    if (res.localExtra) localExtra = true;
+  };
+  doItems('cars', remoteCars);
+  doItems('products', remoteProducts);
+  doItems('sales', remoteSales);
+  SYNC_SECTIONS.forEach(sec => {
+    const localVal = normalizeSectionValue(sec, working[sec]);
+    const remoteVal = normalizeSectionValue(sec, data[sec]);
+    const baseVal = (base && base[sec] !== undefined) ? base[sec] : undefined;
+    const lTs = Number(working.meta[sec]) || 0;
+    const rTs = Number(remoteMeta[sec]) || 0;
+    const merged = normalizeSectionValue(sec, merge3(baseVal, localVal, remoteVal, { lTs, rTs }));
+    const diffRemote = !deepEq(merged, remoteVal);
+    if (!deepEq(merged, working[sec])){ working[sec] = merged; changed = true; }
+    if (diffRemote) localExtra = true;
+    let newMeta = Math.max(lTs, rTs);
+    if (diffRemote && stampTs && stampTs > newMeta) newMeta = stampTs;
+    if ((Number(working.meta[sec]) || 0) !== newMeta){ working.meta[sec] = newMeta; changed = true; }
+  });
+  ensureImgIdsOn(working);
+  working.updatedAt = Math.max(Number(working.updatedAt) || 0, Number(data.lastUpdate) || 0);
+  return { changed, localExtra };
+}
+/* merge เอกสารจากคลาวด์เข้ากับ state ในเครื่อง (sets base เป็นเอกสารคลาวด์ล่าสุดที่ merge ไป) */
+async function mergeRemoteDoc(data, opts){
+  opts = opts || {};
+  if (!opts.skipLoad) await ensureRemoteImages(data);
+  const base = (opts.base !== undefined) ? opts.base : syncBase;
+  const st = opts.state || state;
+  const res = mergeStateWithRemote(st, data, base, opts.stampTs || 0);
+  if (!opts.state){
+    /* ถ้าเปิดหน้าต่างแก้รถ/สินค้าค้างอยู่ ให้ชี้ไปออบเจกต์ล่าสุดใน state หลัง merge */
+    try {
+      if (edCar && edCar.id){ const f = (st.cars || []).find(c => c.id === edCar.id); if (f) edCar = f; }
+      if (prEditing && prEditing.id){ const f = (st.products || []).find(p => p.id === prEditing.id); if (f) prEditing = f; }
+    } catch(_){}
+  }
+  if (!opts.keepBase) saveSyncBase(compactBaseFromDoc(data));
+  return res;
+}
+
+/* สร้างเอกสารที่จะเขียนขึ้นคลาวด์: รูป data: ถูกตัดออกไปเก็บใน subcollection images (placeholder ไม่ถูกอัปโหลด/ไม่เก็บ) */
+function buildCloudPayload(st, lastUpdate){
+  ensureImgIdsOn(st);
+  const usedIds = {};
+  const toMeta = item => {
+    const m = Object.assign({}, item);
+    const img = m.image || '';
+    if (isUsableImg(img) && img.indexOf('data:') === 0){
+      if (!m.imgId) m.imgId = newImgId();
+      m.imgSig = imgSignature(img);
+      m.image = '';
+      usedIds[m.imgId] = true;
+    } else if (isUsableImg(img) && /^https?:/i.test(img)){
+      delete m.imgId; delete m.imgSig; // ลิงก์ภายนอกเก็บใน image ตรงๆ
+    } else if (isPlaceholderImg(img)){
+      m.image = ''; delete m.imgId; delete m.imgSig;
+    } else {
+      m.image = '';
+      if (!m.imgId) delete m.imgSig;
+      if (m.imgId) usedIds[m.imgId] = true;
+    }
+    return m;
+  };
+  const cars = (st.cars || []).map(toMeta);
+  const products = (st.products || []).map(toMeta);
+  const payload = {
+    app: 'carFlashcards', version: 3,
+    shop: st.shop, cars, products, sales: st.sales || [],
+    design: st.design, poster: st.poster, posterProducts: st.posterProducts,
+    meta: st.meta || {}, deleted: st.deleted || {},
+    imgRev: imgRev, lastUpdate
+  };
+  return { payload: stripUndefined(payload), usedIds };
+}
+async function uploadStateImages(st){
+  ensureImgIdsOn(st);
+  const all = (st.cars || []).concat(st.products || []);
+  const imgs = [], seen = new Set();
+  all.forEach(it => {
+    if (!it || !it.imgId || seen.has(it.imgId)) return;
+    if (isUsableImg(it.image) && it.image.indexOf('data:') === 0){ seen.add(it.imgId); imgs.push(it); }
+  });
+  for (let i = 0; i < imgs.length; i++){
+    if (imgs.length > 1) setCloudStatus('อัปโหลดรูป ' + (i + 1) + '/' + imgs.length, 'saving');
+    await uploadImageDoc(imgs[i].imgId, imgs[i].image, imgs[i].imgSig);
+  }
+  return imgs.length;
+}
+
+/* ตรวจ/ซ่อมรูปที่หายบนคลาวด์: อัปโหลดรูปจริงที่ยังอยู่ในเครื่องกลับขึ้นไป (เฉพาะเครื่องที่ยังมี data URL ของรูปนั้น) */
+async function repairMissingImages(){
+  if (!db || !fbAuthReady){ toast('ต้องเชื่อมต่อคลาวด์ก่อนจึงจะซ่อมรูปได้', true); return; }
+  if (cloudPushing){ toast('กำลังซิงก์อยู่ รอสักครู่แล้วค่อยกดซ่อมอีกครั้ง'); return; }
+  cloudPushing = true;
+  let repaired = 0;
+  try {
+    setCloudStatus('กำลังตรวจรูปที่หายบนคลาวด์…', 'saving');
+    await loadAllImages();
+    ensureImgIds();
+    const all = (state.cars || []).concat(state.products || []);
+    const seen = new Set();
+    for (const it of all){
+      if (!it || !it.imgId || seen.has(it.imgId)) continue;
+      if (isUsableImg(it.image) && it.image.indexOf('data:') === 0){
+        seen.add(it.imgId);
+        const sig = imgSignature(it.image);
+        if (it.imgSig !== sig) it.imgSig = sig;
+        if (serverImgSigs[it.imgId] !== sig){
+          await uploadImageDoc(it.imgId, it.image, sig);
+          repaired++;
+        }
+      }
+    }
+    const remaining = all.filter(it => it && it.imgId && !isUsableImg(it.image) && !imageCache[it.imgId]).length;
+    if (repaired) setDirty(true);
+    cloudPushing = false;
+    if (repaired){
+      if (isIncomingSync) scheduleCloudPush();
+      else await pushToCloudNow(false);
+    }
+    if (repaired) toast('ซ่อมรูปขึ้นคลาวด์แล้ว ' + repaired + ' รูป' + (remaining ? ' (ยังขาดอีก ' + remaining + ' รูป — ต้องกดซ่อมจากเครื่องที่ยังมีรูปนั้น)' : ''));
+    else if (remaining) toast('ไม่พบรูปที่ซ่อมได้ในเครื่องนี้ — ยังขาด ' + remaining + ' รูป ลองกดซ่อมจากเครื่องที่เคยเห็นรูปนั้น', true);
+    else { setCloudStatus('ออนไลน์ • ห้อง ' + currentRoom, ''); toast('รูปบนคลาวด์ครบแล้ว ไม่มีรูปหาย'); }
+  } catch(e){
+    console.warn('repair images:', e);
+    setCloudStatus('ซ่อมรูปไม่สำเร็จ', 'err');
+    toast('ซ่อมรูปไม่สำเร็จ: ' + ((e && e.message) || e), true);
+  } finally {
+    cloudPushing = false;
+  }
+}
+
 async function pushToCloudNow(manual){
   if (!db) return;
   if (!fbAuthReady){ scheduleCloudPush(); return; }
   if (isIncomingSync && !manual) return;
+  if (cloudPushing){ cloudPushQueued = true; return; }
+  cloudPushing = true;
   clearTimeout(cloudSaveTimer);
-  let pushUpdatedAt = Number(state.updatedAt) || 0;
-  if (!pushUpdatedAt){ pushUpdatedAt = Date.now(); state.updatedAt = pushUpdatedAt; saveLocalOnly(); }
-  setCloudStatus('กำลังบันทึก…', 'saving');
   try {
+    /* ประทับเวลาการแก้ไขล่าสุดของทุกอย่างในเครื่อง (รวมที่ยัง debounce ค้างอยู่) */
+    const markTs = Math.max(Date.now(), (Number(state.updatedAt) || 0) + 1);
+    markLocalChanges(markTs);
+    state.updatedAt = Math.max(Number(state.updatedAt) || 0, markTs);
+    setCloudStatus('กำลังบันทึก…', 'saving');
+
+    /* 1) อัปโหลดรูปจริงใหม่/รูปที่เปลี่ยนขึ้น Firestore (ข้ามรูปที่ server มี sig ตรงแล้ว) */
     ensureImgIds();
-    const allItems = state.cars.concat(state.products || []);
-    const dataImgs = allItems.filter(c => c.image && c.image.indexOf('data:') === 0);
-    for (let i = 0; i < dataImgs.length; i++){
-      setCloudStatus('อัปโหลดรูป ' + (i + 1) + '/' + dataImgs.length, 'saving');
-      await uploadImageDoc(dataImgs[i].imgId, dataImgs[i].image);
-    }
-    const usedIds = {};
-    const toMeta = item => {
-      const m = Object.assign({}, item);
-      if (m.image && m.image.indexOf('data:') === 0){
-        if (!m.imgId) m.imgId = newImgId();
-        m.image = '';
-        usedIds[m.imgId] = true;
+    await uploadStateImages(state);
+
+    /* 2) อ่าน-merge-เขียนใน Firestore transaction: ถ้าระหว่างนั้นมีคนอื่นเขียน ระบบจะอ่านใหม่/รวมใหม่ก่อนเขียน ไม่ทับกัน */
+    let result = null, lastErr = null;
+    let startUpdatedAt = 0, startRev = 0;
+    for (let attempt = 0; attempt < 4 && !result; attempt++){
+      let preData = null, preLast = -1;
+      try {
+        const preSnap = await roomDocRef().get();
+        if (preSnap && preSnap.exists){
+          const pd = preSnap.data();
+          if (pd && pd.app === 'carFlashcards'){ preData = pd; preLast = Number(pd.lastUpdate) || 0; }
+        }
+      } catch(e){ preData = null; }
+      if (preData){
+        try { await ensureRemoteImages(preData); } catch(e){ console.warn('โหลดรูปก่อน merge ไม่สำเร็จ:', e); }
       }
-      return m;
-    };
-    const meta = state.cars.map(toMeta);
-    const prodMeta = (state.products || []).map(toMeta);
-    const payload = {
-      app: 'carFlashcards', version: 3,
-      shop: state.shop, cars: meta, products: prodMeta, sales: state.sales || [], design: state.design, poster: state.poster, posterProducts: state.posterProducts,
-      imgRev: imgRev, lastUpdate: Number(state.updatedAt) || Date.now()
-    };
-    if (JSON.stringify(payload).length > 900000){
-      setCloudStatus('ข้อมูลใหญ่เกินลิมิต', 'err');
-      toast('ข้อมูลตัวอักษรใหญ่เกินลิมิต Firestore ลดจำนวนการ์ด/ความยาวรายละเอียดก่อน', true);
-      return;
+      const baseSnap = syncBase ? cloneData(syncBase) : null;
+      const localSnap = cloneData(state);
+      startUpdatedAt = Number(state.updatedAt) || 0;
+      startRev = stateRev;
+      try {
+        result = await db.runTransaction(async tx => {
+          const snap = await tx.get(roomDocRef());
+          const rd = (snap && snap.exists) ? (snap.data() || null) : null;
+          if (rd && rd.app !== 'carFlashcards') throw new Error('ห้องนี้มีข้อมูลอื่นอยู่ ลองใช้ชื่อห้องใหม่');
+          const rdLast = rd ? (Number(rd.lastUpdate) || 0) : 0;
+          if (preData && (!rd || rdLast !== preLast)){ const e = new Error('remote-changed'); e.__retryFresh = true; throw e; }
+          const working = cloneData(localSnap);
+          const pushUpdatedAt = Math.max(Date.now(), rdLast + 1, startUpdatedAt);
+          if (rd) mergeStateWithRemote(working, rd, baseSnap, pushUpdatedAt);
+          ensureImgIdsOn(working);
+          working.updatedAt = Math.max(Number(working.updatedAt) || 0, pushUpdatedAt);
+          const built = buildCloudPayload(working, pushUpdatedAt);
+          if (JSON.stringify(built.payload).length > 900000){
+            const e = new Error('payload-too-large'); e.__tooLarge = true; throw e;
+          }
+          tx.set(roomDocRef(), built.payload);
+          return { working, payload: built.payload, usedIds: built.usedIds, pushUpdatedAt, baseSnap };
+        });
+      } catch(e){
+        if (e && e.__retryFresh){
+          lastErr = e;
+          await new Promise(r => setTimeout(r, 250 + attempt * 300));
+          continue;
+        }
+        throw e;
+      }
     }
-    await roomDocRef().set(stripUndefined(payload));
-    await deleteOrphanImages(usedIds);
-    /* ถ้าระหว่างอัปโหลดมีการแก้ไขใหม่ ให้คง dirty ไว้แล้วดันซ้ำ กัน snap เก่ามาทับ */
-    if ((Number(state.updatedAt) || 0) === pushUpdatedAt) setDirty(false);
-    else scheduleCloudPush();
+    if (!result) throw lastErr || new Error('ซิงก์ไม่สำเร็จ (มีคนแก้พร้อมกันหลายรอบ)');
+
     lastPushedAt = Date.now();
-    lastCloudUpdate = payload.lastUpdate;
     lastImgRev = imgRev;
-    setCloudStatus('บันทึกแล้ว ' + timeNow(), '');
-    if (manual) toast('เซฟขึ้นคลาวด์แล้ว — ทุกคนในห้อง "' + currentRoom + '" จะเห็นข้อมูลชุดนี้');
+    const liveUnchanged = (Number(state.updatedAt) || 0) === startUpdatedAt && stateRev === startRev;
+    if (liveUnchanged){
+      /* ไม่มีใครแก้ในเครื่องระหว่างรอ transaction → รับผล merge ที่เขียนขึ้นคลาวด์มาใช้ได้เลย */
+      saveSyncBase(compactBaseFromState(result.working));
+      state = result.working;
+      lastCloudUpdate = result.pushUpdatedAt;
+      refreshSyncMarks();
+      const expiredCount = autoReleaseExpired({ noRender: true, silent: true });
+      applyDesign();
+      renderAll();
+      syncPosterForm();
+      syncShopInputs();
+      if ((Number(state.updatedAt) || 0) === result.pushUpdatedAt && stateRev === startRev && !expiredCount){
+        setDirty(false);
+      } else {
+        setDirty(true);
+        scheduleCloudPush();
+      }
+      saveLocalOnly();
+      setCloudStatus('บันทึกแล้ว ' + timeNow(), '');
+      if (manual) toast('เซฟขึ้นคลาวด์แล้ว — ทุกคนในห้อง "' + currentRoom + '" จะเห็นข้อมูลชุดนี้');
+    } else {
+      /* มีการแก้ในเครื่องระหว่างรอ transaction → เก็บ base เดิมไว้ แล้วให้ merge เอกสารที่เพิ่งเขียน (result) กลับเข้ากับ state ล่าสุดอีกครั้ง */
+      saveSyncBase(result.baseSnap);
+      lastCloudUpdate = -1; // อย่าให้ข้าม snapshot/echo ของผลที่เพิ่งเขียน
+      pendingSnap = Object.assign({}, result.payload, { lastUpdate: result.pushUpdatedAt });
+      setDirty(true);
+      saveLocalOnly();
+      schedulePendingRetry();
+      scheduleCloudPush();
+      setCloudStatus('บันทึกแล้ว (กำลังรวมการแก้ล่าสุดอีกครั้ง) ' + timeNow(), '');
+    }
   } catch(err){
     console.error('Cloud push error:', err);
-    let msg = (err && (err.code || err.message)) || 'ไม่ทราบสาเหตุ';
-    if (err && err.code === 'permission-denied') msg = 'permission-denied — ต้องอนุญาต Firestore Rules ให้ collection "cyberpunk_rooms"';
-    if (err && err.code === 'unauthenticated') msg = 'ยังไม่ได้เปิด Anonymous Login ใน Firebase';
-    setCloudStatus('ซิงค์ไม่สำเร็จ', 'err');
-    toast('เซฟขึ้นคลาวด์ไม่สำเร็จ: ' + msg + ' (ข้อมูลในเครื่องยังปลอดภัย)', true);
+    if (err && err.__tooLarge){
+      setCloudStatus('ข้อมูลใหญ่เกินลิมิต', 'err');
+      toast('ข้อมูลตัวอักษรใหญ่เกินลิมิต Firestore ลดจำนวนการ์ด/ความยาวรายละเอียดก่อน', true);
+    } else {
+      let msg = (err && (err.code || err.message)) || 'ไม่ทราบสาเหตุ';
+      if (err && err.code === 'permission-denied') msg = 'permission-denied — ต้องอนุญาต Firestore Rules ให้ collection "cyberpunk_rooms"';
+      if (err && err.code === 'unauthenticated') msg = 'ยังไม่ได้เปิด Anonymous Login ใน Firebase';
+      setCloudStatus('ซิงค์ไม่สำเร็จ', 'err');
+      toast('เซฟขึ้นคลาวด์ไม่สำเร็จ: ' + msg + ' (ข้อมูลในเครื่องยังปลอดภัย)', true);
+    }
+  } finally {
+    cloudPushing = false;
+    if (cloudPushQueued){ cloudPushQueued = false; scheduleCloudPush(); }
   }
 }
 function stripUndefined(v){
@@ -1332,69 +2115,72 @@ function stripUndefined(v){
   }
   return v;
 }
-function isInteracting(){  const ae = document.activeElement;
-  if (ae && (ae.tagName === 'INPUT' || ae.tagName === 'TEXTAREA') && !['checkbox', 'range', 'color', 'radio', 'button', 'file'].includes(ae.type)) return true;
+function isInteracting(){
+  /* ระหว่างลาก/ครอป/เปิดโมดัลแก้ไข หรือกำลังพิมพ์ในช่องฟอร์ม ให้พักการ merge ไว้ก่อน แล้วค่อยทำตามหลัง (กันฟอร์มที่พิมพ์ค้างถูกเขียนทับ) */
   if (window.__dragging) return true;
+  if (typeof crop !== 'undefined' && crop.open) return true;
+  if ($('#editorModal').classList.contains('open') || $('#prodModal').classList.contains('open') || $('#confirmModal').classList.contains('open')) return true;
+  const ae = document.activeElement;
+  if (!ae) return false;
+  if (ae.tagName === 'TEXTAREA') return true;
+  if (ae.tagName === 'INPUT'){
+    const t = (ae.type || 'text').toLowerCase();
+    if (['text','search','number','url','tel','password','email','datetime-local','date','time'].includes(t)){
+      if (ae.id === 'mSearch' || ae.id === 'pSearch') return false; // ช่องค้นหาไม่ถูก sync ทับ
+      return true;
+    }
+  }
   return false;
 }
 function schedulePendingRetry(){
   clearTimeout(pendingTimer);
   pendingTimer = setTimeout(async () => {
     if (!pendingSnap) return;
-    if (stateDirty){ pendingSnap = null; scheduleCloudPush(); return; }
-    if (!isInteracting()){ const d = pendingSnap; pendingSnap = null; await applyRemoteDoc(d); }
-    else schedulePendingRetry();
-  }, 2500);
+    if (isInteracting() || cloudPushing || applyingRemote || isIncomingSync){ schedulePendingRetry(); return; }
+    const d = pendingSnap; pendingSnap = null;
+    const dLast = Number(d && d.lastUpdate) || 0;
+    const curLast = Number(lastCloudUpdate) || 0;
+    if (dLast && curLast > 0 && dLast <= curLast) return; // snapshot เก่ากว่าที่เราซิงก์/เขียนล่าสุดแล้ว — อย่าเอามาทับ state ใหม่
+    if (!dLast || dLast !== lastCloudUpdate) await applyRemoteDoc(d);
+  }, 1500);
 }
 async function applyRemoteDoc(data){
-  /* ใช้เวลาการแก้ไข (updatedAt) ตัดสิน: ข้อมูลเก่ากว่าของในเครื่องห้ามเขียนทับ */
-  if (data.lastUpdate && (Number(state.updatedAt) || 0) >= data.lastUpdate) return;
+  const dataLast = Number(data && data.lastUpdate) || 0;
+  if (dataLast && Number(lastCloudUpdate) > 0 && dataLast <= Number(lastCloudUpdate)) return; // เอกสารเก่าที่มาช้ากว่าที่เราซิงก์แล้ว ข้าม
+  if (cloudPushing || applyingRemote){ pendingSnap = data; schedulePendingRetry(); return; }
+  applyingRemote = true;
   isIncomingSync = true;
   try {
-    const remoteRev = (typeof data.imgRev === 'number') ? data.imgRev : null;
-    const needImg = remoteRev === null || lastImgRev === null || remoteRev !== lastImgRev;
-    if (needImg){
-      await loadAllImages();
-      if (remoteRev !== null){ lastImgRev = remoteRev; imgRev = Math.max(imgRev, remoteRev); saveImgRev(); }
-    }
-    const fb = fallbackImages();
-    state.shop = Object.assign(defaultState().shop, data.shop || {});
-    state.design = Object.assign({}, DEFAULT_DESIGN, data.design || {});
-    state.design.layout = Object.assign({}, DEFAULT_DESIGN.layout, state.design.layout || {});
-    state.design.playout = Object.assign({}, DEFAULT_DESIGN.playout, state.design.playout || {});
-    state.poster = normalizePoster(data.poster);
-    state.posterProducts = normalizePosterProducts(data.posterProducts);
-    state.cars = (Array.isArray(data.cars) ? data.cars : []).filter(c => c && c.name).map(c => {
-      const m = migrateCar(Object.assign({}, c));
-      const usable = m.image && (m.image.indexOf('http') === 0 || m.image.indexOf('data:') === 0);
-      if (!usable && m.imgId) m.image = imageCache[m.imgId] || fb[m.imgId] || svgCarPlaceholder(m.name || 'รถ', 215);
-      return m;
-    });
-    if (Array.isArray(data.products)){
-      state.products = data.products.filter(p => p && typeof p === 'object').map(p => {
-        const m = migrateProduct(Object.assign({}, p));
-        const usable = m.image && (m.image.indexOf('http') === 0 || m.image.indexOf('data:') === 0);
-        if (!usable && m.imgId) m.image = imageCache[m.imgId] || fb[m.imgId] || '';
-        return m;
-      });
-    }
-    if (Array.isArray(data.sales)) state.sales = data.sales.filter(s => s && typeof s === 'object').map(migrateSale);
-    uploadedSig = {};
-    state.cars.forEach(c => { if (c.imgId && imageCache[c.imgId]) uploadedSig[c.imgId] = imageCache[c.imgId].length; });
-    (state.products || []).forEach(p => { if (p.imgId && imageCache[p.imgId]) uploadedSig[p.imgId] = imageCache[p.imgId].length; });
-    autoReleaseExpired({ noRender: true, silent: true });
-    applyDesign();
-    renderAll();
-    syncPosterForm();
-    syncShopInputs();
+    /* เก็บการแก้ไขในเครื่องที่ยังไม่ถูกประทับเวลา (เช่น พิมพ์ค้าง/ยังไม่ถึงรอบ debounce) ก่อน merge */
+    const tsNow = Math.max(Date.now(), (Number(state.updatedAt) || 0) + 1);
+    const pendingLocal = markLocalChanges(tsNow);
+    if (pendingLocal) state.updatedAt = tsNow;
+
+    const res = await mergeRemoteDoc(data);
     state.updatedAt = Math.max(Number(state.updatedAt) || 0, Number(data.lastUpdate) || 0);
-    saveLocalOnly();
-    setDirty(false);
+    /* ตั้ง baseline ใหม่ให้ตรงกับ state ที่ merge แล้ว ก่อนปล่อยให้ autoReleaseExpired/save ทำงาน */
+    refreshSyncMarks();
+    const expiredCount = autoReleaseExpired({ noRender: true, silent: true });
+    if (res.changed || expiredCount){
+      applyDesign();
+      renderAll();
+      syncPosterForm();
+      syncShopInputs();
+    }
     if (data.lastUpdate) lastCloudUpdate = data.lastUpdate;
+    if (pendingLocal || res.localExtra || stateDirty || expiredCount){
+      setDirty(true);
+      saveLocalOnly();
+      scheduleCloudPush();
+    } else {
+      setDirty(false);
+      saveLocalOnly();
+    }
     setCloudStatus('ออนไลน์ • ห้อง ' + currentRoom, '');
   } catch(err){
     console.error('Apply cloud data error:', err);
   } finally {
+    applyingRemote = false;
     setTimeout(() => { isIncomingSync = false; }, 350);
   }
 }
@@ -1419,19 +2205,12 @@ function startListeningToRoom(){
         setCloudStatus('ห้องนี้มีข้อมูลอื่นอยู่ ลองใช้ชื่อห้องใหม่', 'err');
         return;
       }
-      if (data.lastUpdate && data.lastUpdate <= lastCloudUpdate && (Date.now() - lastPushedAt) < 5000) return;
-      /* ข้อมูลคลาวด์เก่ากว่าหรือเท่ากับเวอร์ชันในเครื่อง — ไม่ต้องเขียนทับ */
-      if (data.lastUpdate && (Number(state.updatedAt) || 0) >= data.lastUpdate){
-        if (stateDirty) scheduleCloudPush();
-        return;
-      }
-      /* มีการแก้ไขในเครื่องนี้ที่ยังดันขึ้นคลาวด์ไม่สำเร็จ — เก็บของในเครื่องไว้ก่อนแล้วดันซ้ำ
-         (กันข้อมูลเก่าบนคลาวด์ย้อนมาเขียนทับ เวลาเช่า/สถานะที่เพิ่งตั้งจะหาย) */
-      if (stateDirty){
-        scheduleCloudPush();
-        return;
-      }
-      if (isInteracting()){ pendingSnap = data; schedulePendingRetry(); return; }
+      /* เอกสารเวอร์ชันเดียวกับที่เราเขียน/ประมวลผลล่าสุดแล้ว (echo ของตัวเอง) หรือเก่ากว่า — ข้าม */
+      const incomingLast = Number(data.lastUpdate) || 0;
+      if (incomingLast && Number(lastCloudUpdate) > 0 && incomingLast <= Number(lastCloudUpdate)) return;
+      if (incomingLast && incomingLast === lastCloudUpdate) return;
+      /* กำลังพิมพ์/ลาก/แก้ไขฟอร์มอยู่ หรือกำลังบันทึก/รวมข้อมูล — พัก snapshot ล่าสุดไว้ค่อย merge ทีหลัง */
+      if (isInteracting() || cloudPushing || applyingRemote){ pendingSnap = data; schedulePendingRetry(); return; }
       await applyRemoteDoc(data);
     } else {
       maybeSeedEmptyRoom();
@@ -1448,12 +2227,14 @@ function changeFirebaseRoom(){
   if (newRoom === currentRoom){ toast('กำลังใช้ห้องนี้อยู่แล้ว'); return; }
   saveLocalOnly();
   currentRoom = newRoom;
-  imageCache = {}; uploadedSig = {}; lastCloudUpdate = 0; lastPushedAt = 0; lastImgRev = null; pendingSnap = null;
+  imageCache = {}; uploadedSig = {}; serverImgSigs = {}; lastCloudUpdate = 0; lastPushedAt = 0; lastImgRev = null; pendingSnap = null;
+  cloudPushQueued = false; syncBase = null;
   imgRev = loadImgRev(); lastImgRev = imgRev;
   try { const u = new URL(location.href); u.searchParams.set('room', currentRoom); history.replaceState(null, '', u.toString()); } catch(e){}
   state = defaultState();
   load();
   stateDirty = loadDirty();
+  initSyncMarks();
   applyDesign(); renderAll(); syncPosterForm(); syncShopInputs();
   toast('ย้ายไปห้อง "' + currentRoom + '" แล้ว กำลังดึงข้อมูลจากคลาวด์…');
   maybeStartCloud();
@@ -1830,7 +2611,7 @@ function renderManage(){
 function findCar(id){ return state.cars.find(c => c.id === id); }
 function setStatus(id, status, days){
   const c = findCar(id); if (!c) return;
-  const wasRented = c.status === 'rented';
+  const wasRented = c.status === 'rented' && !isRentExpired(c);
   const now = Date.now();
   c.status = status;
   if (status === 'rented'){
@@ -1841,6 +2622,8 @@ function setStatus(id, status, days){
     c.rentStart = null; c.rentEnd = null;
   }
   save(); renderManage(); renderStore(); renderStats();
+  renderPosterDebounced();
+  refreshPosterQuickSelection();
   if (status === 'rented') toast((c.name || 'รถ') + ' ติดเช่า ' + (days || 1) + ' วัน — ครบกำหนด ' + fmtDT(c.rentEnd));
   else toast((c.name || 'รถ') + ' พร้อมให้เช่าแล้ว');
 }
@@ -2008,8 +2791,15 @@ function saveProdEditor(){
     posterOrder: (prEditing && typeof prEditing.posterOrder === 'number') ? prEditing.posterOrder : nextProdPosterOrder()
   };
   const isEdit = !!prEditing;
-  if (prEditing) Object.assign(prEditing, data);
-  else state.products.push(Object.assign({ id: uid(), createdAt: Date.now() }, data));
+  if (prEditing){
+    const prevImg = prEditing.image || '';
+    Object.assign(prEditing, data);
+    applyImageChange(prEditing, prImage, prevImg);
+  } else {
+    const item = Object.assign({ id: uid(), createdAt: Date.now() }, data);
+    applyImageChange(item, prImage, '');
+    state.products.push(item);
+  }
   save(); renderAll(); closeProdEditor();
   toast(isEdit ? 'บันทึกสินค้าแล้ว' : 'เพิ่มสินค้าแล้ว');
 }
@@ -2100,6 +2890,7 @@ function openEditor(id){
   document.body.style.overflow = 'hidden';
 }
 function closeEditor(){
+  if (crop.open) closeCrop();
   $('#editorModal').classList.remove('open');
   document.body.style.overflow = '';
 }
@@ -2182,8 +2973,17 @@ function collectEditor(){
 }
 function saveEditor(){
   const data = collectEditor(); if (!data) return;
-  if (edCar){ Object.assign(edCar, data, { id:edCar.id, createdAt: edCar.createdAt || Date.now() }); toast('บันทึกการแก้ไขแล้ว'); }
-  else { state.cars.push(Object.assign({ id:uid(), onPoster:true, createdAt:Date.now(), posterOrder:nextPosterOrder() }, data)); toast('เพิ่มรถใหม่แล้ว ไปดูที่หน้าร้านได้เลย'); }
+  if (edCar){
+    const prevImg = edCar.image || '';
+    Object.assign(edCar, data, { id:edCar.id, createdAt: edCar.createdAt || Date.now() });
+    applyImageChange(edCar, data.image, prevImg);
+    toast('บันทึกการแก้ไขแล้ว');
+  } else {
+    const item = Object.assign({ id:uid(), onPoster:true, createdAt:Date.now(), posterOrder:nextPosterOrder() }, data);
+    applyImageChange(item, data.image, '');
+    state.cars.push(item);
+    toast('เพิ่มรถใหม่แล้ว ไปดูที่หน้าร้านได้เลย');
+  }
   save(); renderAll(); closeEditor();
 }
 
@@ -2307,6 +3107,259 @@ function bindImagePan(){
   img.addEventListener('dragstart', e => e.preventDefault());
 }
 
+/* ---------- เครื่องมือครอปรูป (ตัดขอบ + จัดกลางรูป) ---------- */
+const crop = { open:false, loaded:false, img:null, rect:{ x:0, y:0, w:1, h:1 }, ratio:null, drag:null };
+function cropRatioVal(str){
+  if (!str || str === 'free') return null;
+  const p = String(str).split('/');
+  const a = parseFloat(p[0]), b = parseFloat(p[1]);
+  return (a > 0 && b > 0) ? a / b : null;
+}
+/* อัตราส่วน w/h ในหน่วย normalized (เทียบกับความกว้าง/สูงของรูป) เมื่อล็อกสัดส่วนแบบพิกเซล */
+function cropNormRatio(){
+  if (!crop.ratio || !crop.img) return 0;
+  const iw = crop.img.naturalWidth || 1, ih = crop.img.naturalHeight || 1;
+  return crop.ratio * ih / iw;
+}
+function fitCropRect(pixelRatio){
+  if (!pixelRatio || !crop.img) return { x:0, y:0, w:1, h:1 };
+  const q = cropNormRatio();
+  let w, h;
+  if (q >= 1){ w = 1; h = 1 / q; }
+  else { h = 1; w = q; }
+  return { x:(1 - w) / 2, y:(1 - h) / 2, w, h };
+}
+function layoutCropStage(){
+  const st = $('#cropStage'); if (!st || !crop.img) return;
+  const wrap = st.parentElement;
+  const avail = Math.max(240, (wrap && wrap.clientWidth ? wrap.clientWidth : 640) - 20);
+  const iw = crop.img.naturalWidth || 800, ih = crop.img.naturalHeight || 450;
+  const maxW = Math.min(avail, 720);
+  const maxH = Math.max(200, Math.min(540, window.innerHeight * 0.56));
+  const sc = Math.min(maxW / iw, maxH / ih);
+  st.style.width = Math.max(120, Math.round(iw * sc)) + 'px';
+  st.style.height = Math.max(80, Math.round(ih * sc)) + 'px';
+}
+function paintCropBox(){
+  const box = $('#cropBox'); if (!box) return;
+  const r = crop.rect;
+  box.style.left = (r.x * 100) + '%';
+  box.style.top = (r.y * 100) + '%';
+  box.style.width = (r.w * 100) + '%';
+  box.style.height = (r.h * 100) + '%';
+  const info = $('#cropSizeInfo');
+  if (info && crop.img){
+    info.textContent = 'ขนาดที่จะเก็บ: ' + Math.max(1, Math.round(r.w * crop.img.naturalWidth)) + ' × ' + Math.max(1, Math.round(r.h * crop.img.naturalHeight)) + ' px';
+  }
+}
+function setCropRatio(str){
+  crop.ratio = cropRatioVal(str);
+  $$('#cropModal [data-cratio]').forEach(b => b.classList.toggle('on', b.dataset.cratio === str));
+  crop.rect = fitCropRect(crop.ratio);
+  paintCropBox();
+}
+function centerCrop(){
+  const r = crop.rect;
+  crop.rect = { x:(1 - r.w) / 2, y:(1 - r.h) / 2, w:r.w, h:r.h };
+  paintCropBox();
+}
+function fullCrop(){
+  crop.ratio = null;
+  $$('#cropModal [data-cratio]').forEach(b => b.classList.toggle('on', b.dataset.cratio === 'free'));
+  crop.rect = { x:0, y:0, w:1, h:1 };
+  paintCropBox();
+}
+function openCrop(){
+  if (!edImage){ toast('เลือกรูปก่อน แล้วค่อยครอปครับ', true); return; }
+  const modal = $('#cropModal');
+  if (!modal) return;
+  crop.open = true;
+  crop.loaded = false;
+  crop.drag = null;
+  crop.img = null;
+  modal.classList.add('open');
+  document.body.style.overflow = 'hidden';
+  const img = $('#cropImg');
+  img.onload = () => {
+    if (!crop.open) return;
+    crop.img = img;
+    crop.loaded = true;
+    layoutCropStage();
+    const def = state.design && state.design.imageRatio ? state.design.imageRatio : '16/9';
+    setCropRatio(['16/9','4/3','3/2','1/1'].includes(def) ? def : '16/9');
+  };
+  img.onerror = () => {
+    toast('โหลดรูปไม่สำเร็จ ไม่สามารถครอปได้ (ถ้าเป็นลิงก์ภายนอก ลองบันทึกรูปแล้วอัปโหลดไฟล์แทน)', true);
+    closeCrop();
+  };
+  img.removeAttribute('src');
+  img.src = edImage;
+}
+function closeCrop(){
+  crop.open = false;
+  crop.loaded = false;
+  crop.drag = null;
+  window.__dragging = false;
+  const m = $('#cropModal'); if (m) m.classList.remove('open');
+  const otherOpen = $('#editorModal').classList.contains('open') || $('#prodModal').classList.contains('open');
+  document.body.style.overflow = otherOpen ? 'hidden' : '';
+}
+/* คำนวณกรอบใหม่ตอนลากจุดย่อ/ขยาย (s = กรอบเริ่มต้น, dx/dy = ระยะที่ลากแบบ normalized) */
+function resizeCropRect(s, handle, dx, dy){
+  const st = $('#cropStage');
+  const sr = st.getBoundingClientRect();
+  const minW = Math.min(0.5, 36 / Math.max(1, sr.width));
+  const minH = Math.min(0.5, 36 / Math.max(1, sr.height));
+  const west = handle.indexOf('w') !== -1, east = handle.indexOf('e') !== -1;
+  const north = handle.indexOf('n') !== -1, south = handle.indexOf('s') !== -1;
+  const l0 = s.x, t0 = s.y, r0 = s.x + s.w, b0 = s.y + s.h;
+  const q = cropNormRatio();
+  if (!q){
+    let l = l0, t = t0, r = r0, b = b0;
+    if (west) l = Math.min(r0 - minW, Math.max(0, l0 + dx));
+    if (east) r = Math.max(l0 + minW, Math.min(1, r0 + dx));
+    if (north) t = Math.min(b0 - minH, Math.max(0, t0 + dy));
+    if (south) b = Math.max(t0 + minH, Math.min(1, b0 + dy));
+    return { x:l, y:t, w:r - l, h:b - t };
+  }
+  const corner = (west || east) && (north || south);
+  if (corner){
+    const ax = east ? l0 : r0;   // ขอบซ้าย/ขวาที่ยึดไว้
+    const ay = south ? t0 : b0;  // ขอบบน/ล่างที่ยึดไว้
+    const maxW = east ? 1 - ax : ax;
+    const maxH = south ? 1 - ay : ay;
+    const rawW = Math.max(0, (east ? dx : -dx) + s.w);
+    const rawH = Math.max(0, (south ? dy : -dy) + s.h);
+    let w, h;
+    if (rawW / q >= rawH){ w = rawW; h = w / q; }
+    else { h = rawH; w = h * q; }
+    if (w > maxW){ w = maxW; h = w / q; }
+    if (h > maxH){ h = maxH; w = h * q; }
+    const minWq = Math.max(minW, minH * q);
+    if (w < minWq){
+      w = Math.min(minWq, maxW); h = w / q;
+      if (h > maxH){ h = maxH; w = h * q; }
+    }
+    return { x:(east ? ax : ax - w), y:(south ? ay : ay - h), w, h };
+  }
+  if (east || west){
+    const cy = s.y + s.h / 2;
+    const ax = east ? l0 : r0;
+    const maxW = east ? 1 - ax : ax;
+    let w = Math.max(minW, Math.min(maxW, (east ? dx : -dx) + s.w));
+    let h = w / q;
+    if (h > 1){ h = 1; w = h * q; }
+    const maxHfit = 2 * Math.min(cy, 1 - cy);
+    if (h > maxHfit){ h = maxHfit; w = h * q; }
+    if (w < minW || h < minH){
+      w = Math.max(minW, minH * q); h = w / q;
+      if (h > 1){ h = 1; w = h * q; }
+    }
+    const x = east ? Math.min(ax, 1 - w) : Math.max(0, ax - w);
+    const y = Math.max(0, Math.min(1 - h, cy - h / 2));
+    return { x, y, w, h };
+  }
+  const cx = s.x + s.w / 2;
+  const ay = south ? t0 : b0;
+  const maxH = south ? 1 - ay : ay;
+  let h = Math.max(minH, Math.min(maxH, (south ? dy : -dy) + s.h));
+  let w = h * q;
+  if (w > 1){ w = 1; h = w / q; }
+  const maxWfit = 2 * Math.min(cx, 1 - cx);
+  if (w > maxWfit){ w = maxWfit; h = w / q; }
+  if (w < minW || h < minH){
+    h = Math.max(minH, minW / q); w = h * q;
+    if (w > 1){ w = 1; h = w / q; }
+  }
+  const y = south ? Math.min(ay, 1 - h) : Math.max(0, ay - h);
+  const x = Math.max(0, Math.min(1 - w, cx - w / 2));
+  return { x, y, w, h };
+}
+function bindCropEvents(){
+  const stage = $('#cropStage'), box = $('#cropBox');
+  if (!stage || !box || stage.dataset.cropBound) return;
+  stage.dataset.cropBound = '1';
+  const startDrag = (mode, handle, e) => {
+    if (!crop.open || !crop.loaded) return;
+    e.preventDefault();
+    e.stopPropagation();
+    const sr = stage.getBoundingClientRect();
+    crop.drag = { mode, handle, sx:e.clientX, sy:e.clientY, sw:Math.max(1, sr.width), sh:Math.max(1, sr.height), start:Object.assign({}, crop.rect) };
+    window.__dragging = true;
+    try { box.setPointerCapture(e.pointerId); } catch(_){}
+  };
+  box.addEventListener('pointerdown', e => {
+    const h = e.target.closest('.ch');
+    if (h){ startDrag('resize', h.dataset.ch, e); return; }
+    startDrag('move', '', e);
+  });
+  window.addEventListener('pointermove', e => {
+    const d = crop.drag; if (!d) return;
+    e.preventDefault();
+    const dx = (e.clientX - d.sx) / d.sw, dy = (e.clientY - d.sy) / d.sh;
+    if (d.mode === 'move'){
+      crop.rect = {
+        x: Math.max(0, Math.min(1 - d.start.w, d.start.x + dx)),
+        y: Math.max(0, Math.min(1 - d.start.h, d.start.y + dy)),
+        w: d.start.w, h: d.start.h
+      };
+    } else {
+      crop.rect = resizeCropRect(d.start, d.handle, dx, dy);
+    }
+    paintCropBox();
+  });
+  const endDrag = () => {
+    if (!crop.drag) return;
+    crop.drag = null;
+    window.__dragging = false;
+  };
+  window.addEventListener('pointerup', endDrag);
+  window.addEventListener('pointercancel', endDrag);
+  window.addEventListener('resize', () => {
+    if (crop.open && crop.loaded){ layoutCropStage(); paintCropBox(); }
+  });
+  $('#cropApply').onclick = applyCrop;
+  $('#btnCropCenter').onclick = centerCrop;
+  $('#btnCropFull').onclick = fullCrop;
+  $$('#cropModal [data-cratio]').forEach(b => b.onclick = () => setCropRatio(b.dataset.cratio));
+  $('#cropModal').addEventListener('click', e => { if (e.target === $('#cropModal')) closeCrop(); });
+}
+async function applyCrop(){
+  if (!crop.loaded || !crop.img){ toast('รูปยังโหลดไม่เสร็จ', true); return; }
+  const img = crop.img;
+  const nw = img.naturalWidth || img.width, nh = img.naturalHeight || img.height;
+  if (!nw || !nh){ toast('อ่านขนาดรูปไม่ได้', true); return; }
+  const r = crop.rect;
+  let sx = Math.round(r.x * nw), sy = Math.round(r.y * nh);
+  let sw = Math.round(r.w * nw), sh = Math.round(r.h * nh);
+  sx = Math.max(0, Math.min(nw - 1, sx));
+  sy = Math.max(0, Math.min(nh - 1, sy));
+  sw = Math.max(1, Math.min(nw - sx, sw));
+  sh = Math.max(1, Math.min(nh - sy, sh));
+  try {
+    const outW = Math.min(1400, sw);
+    const outH = Math.max(1, Math.round(sh * outW / sw));
+    const cv = document.createElement('canvas');
+    cv.width = outW; cv.height = outH;
+    const ctx = cv.getContext('2d');
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(img, sx, sy, sw, sh, 0, 0, outW, outH);
+    const out = cv.toDataURL('image/jpeg', 0.88);
+    if (!out || out.indexOf('data:image') !== 0) throw new Error('toDataURL failed');
+    edImage = out;
+    /* หลังครอปกรอบรูปใหม่แล้ว รีเซ็ตการซูม/เลื่อนโฟกัสให้กลับมาตรงกลาง */
+    edFx.zoom = 100; edFx.panx = 0; edFx.pany = 0;
+    paintEditorImage();
+    syncFxInputs();
+    closeCrop();
+    toast('ครอปรูปแล้ว — กด "บันทึก" เพื่อเก็บการเปลี่ยนแปลง');
+  } catch(err){
+    console.warn('Crop error:', err);
+    toast('ครอปรูปไม่ได้: รูปนี้อาจมาจากลิงก์ภายนอกที่ไม่อนุญาตให้ตัดต่อ — แนะนำบันทึกรูปแล้วอัปโหลดไฟล์แทน', true);
+  }
+}
+
 /* ---------- เทมเพลต / หน้าตกแต่ง ---------- */
 function applyPreset(key, silent){
   const p = PRESETS[key]; if (!p) return;
@@ -2352,6 +3405,8 @@ function renderSwatches(){
 }
 
 /* ═══════════════ หน้าโปสเตอร์: จัดตารางอัตโนมัติ + Canvas ═══════════════ */
+let posterHitRects = [];      // พิกัดการ์ดแต่ละใบใน canvas (พิกัดจริง px) ใช้คลิกเลือกการ์ดบนโปสเตอร์
+let posterPick = null;        // { id, mode } การ์ดที่กำลังเลือกอยู่ในตัวอย่างโปสเตอร์
 function posterMode(){ return state.poster.mode === 'products' ? 'products' : 'cars'; }
 function activePoster(){ return posterMode() === 'products' ? state.posterProducts : state.poster; }
 function posterSourceItems(){ return posterMode() === 'products' ? (state.products || []) : state.cars; }
@@ -2522,6 +3577,8 @@ async function renderPoster(){
       ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
       ctx.fillText(mode === 'products' ? 'ยังไม่ได้เลือกสินค้า — ติ๊กสินค้าที่ต้องการขึ้นโปสเตอร์ด้านซ้าย' : 'ยังไม่ได้เลือกรถ — ติ๊กรถที่ต้องการขึ้นโปสเตอร์ด้านซ้าย', W / 2, H / 2);
       drawPosterTexts(ctx, W, H);
+      posterHitRects = [];
+      refreshPosterQuickSelection();
       return;
     }
 
@@ -2570,15 +3627,20 @@ async function renderPoster(){
     /* โหลดรูปทั้งหมดก่อน */
     const imgs = await Promise.all(cars.map(c => loadImg(c.image || (mode === 'products' ? svgProductPlaceholder(c.name || 'สินค้า', 210) : svgCarPlaceholder(c.name || 'รถ', 215)))));
 
+    const hitRects = [];
     cars.forEach((c, i) => {
       const col = i % cols, row = Math.floor(i / cols);
       const x = startX + col * (cardW + gap);
       const y = startY + row * (cardH + gap);
+      hitRects.push({ id: c.id, mode, x, y, w: cardW, h: cardH });
       drawPosterCard(ctx, c, imgs[i], x, y, cardW, cardH, P, D, state.design.playout, mode);
     });
 
     /* ข้อความอิสระที่ผู้ใช้เพิ่มเอง (วาดทับด้านบนสุด) */
     drawPosterTexts(ctx, W, H);
+
+    posterHitRects = hitRects;
+    refreshPosterQuickSelection();
 
   } catch(e){
     console.warn('วาดโปสเตอร์ไม่สำเร็จ:', e);
@@ -2713,6 +3775,120 @@ function posterCanvasPt(cv, e){
   const r = cv.getBoundingClientRect();
   return { x: (e.clientX - r.left) * (cv.width / r.width), y: (e.clientY - r.top) * (cv.height / r.height) };
 }
+function hitPosterCard(cv, pt){
+  if (!posterHitRects || !posterHitRects.length) return null;
+  for (let i = posterHitRects.length - 1; i >= 0; i--){
+    const r = posterHitRects[i];
+    if (pt.x >= r.x && pt.x <= r.x + r.w && pt.y >= r.y && pt.y <= r.y + r.h) return r;
+  }
+  return null;
+}
+function posterPickItem(){
+  if (!posterPick) return null;
+  return posterPick.mode === 'products' ? findProduct(posterPick.id) : findCar(posterPick.id);
+}
+function selectPosterCard(id, mode){
+  posterPick = id ? { id, mode: mode || posterMode() } : null;
+  refreshPosterQuickSelection();
+  if (id){
+    const p = $('#posterQuickPanel');
+    if (p && !p.hidden){
+      const r = p.getBoundingClientRect();
+      if (r.bottom > window.innerHeight || r.top < 0){
+        try { p.scrollIntoView({ behavior:'smooth', block:'nearest' }); } catch(_){}
+      }
+    }
+  }
+}
+function refreshPosterQuickSelection(){
+  const ring = $('#posterPickRing'), cv = $('#posterCanvas');
+  let rect = null;
+  const item = posterPickItem();
+  if (posterPick && item){
+    rect = posterHitRects.find(r => r.id === posterPick.id && r.mode === posterPick.mode) || null;
+  }
+  if (posterPick && !rect) posterPick = null; // รายการถูกเอาออกจากโปสเตอร์/ถูกลบ → ปิดแผง
+  if (ring){
+    if (rect && cv && cv.width && cv.height){
+      ring.hidden = false;
+      ring.style.left = (rect.x / cv.width * 100) + '%';
+      ring.style.top = (rect.y / cv.height * 100) + '%';
+      ring.style.width = (rect.w / cv.width * 100) + '%';
+      ring.style.height = (rect.h / cv.height * 100) + '%';
+    } else {
+      ring.hidden = true;
+    }
+  }
+  updatePosterQuickPanel();
+}
+function updatePosterQuickPanel(){
+  const panel = $('#posterQuickPanel'); if (!panel) return;
+  const item = posterPickItem();
+  if (!posterPick || !item){ panel.hidden = true; return; }
+  panel.hidden = false;
+  const isProd = posterPick.mode === 'products';
+  const thumb = $('#pqThumb');
+  if (thumb){
+    const ph = isProd ? svgProductPlaceholder(item.name || 'สินค้า', 210) : svgCarPlaceholder(item.name || 'รถ', 215);
+    const src = item.image || ph;
+    if (thumb.getAttribute('src') !== src) thumb.src = src;
+    thumb.onerror = () => { thumb.onerror = null; thumb.src = ph; };
+  }
+  $('#pqName').textContent = item.name || (isProd ? 'ไม่ระบุชื่อสินค้า' : 'ไม่ระบุชื่อรถ');
+  const statusRow = $('#pqStatusRow'), rentInfo = $('#pqRentInfo');
+  const plateRow = $('#pqPlateRow'), plate = $('#pqPlate'), actions = $('#pqActions');
+  if (isProd){
+    statusRow.innerHTML = '<span style="color:var(--sub);font-weight:700">' + esc(item.category || 'สินค้า') + '</span>' +
+      '<span style="color:var(--accent);font-weight:800">' + esc(fmtBaht(item.price)) + ' ฿</span>';
+    rentInfo.hidden = true; rentInfo.textContent = '';
+    plateRow.hidden = true;
+    actions.innerHTML = '<button class="btn sm accent" data-pqact="editprod">แก้ไขสินค้า</button>';
+  } else {
+    const st = statusInfo(item);
+    const rented = st.cls === 'rented';
+    statusRow.innerHTML = '<span class="st ' + st.cls + '">' + st.label + '</span>' +
+      (rented ? '<span class="cdown" data-cdown="' + esc(item.id) + '" style="color:var(--accent);font-weight:800"></span>' : '') +
+      '<span style="color:var(--sub);font-weight:700">' + esc(fmtBaht(item.pricePerDay)) + ' ฿/วัน</span>';
+    if (rented){
+      rentInfo.hidden = false;
+      rentInfo.innerHTML = '<span data-rentinfo="' + esc(item.id) + '">' + esc(rentTimeText(item)) + '</span>';
+    } else {
+      rentInfo.hidden = true; rentInfo.textContent = '';
+    }
+    plateRow.hidden = false;
+    const ptxt = item.plate ? normalizePlate(item.plate) : '';
+    plate.className = 'pq-plate' + (ptxt ? '' : ' none');
+    plate.textContent = ptxt || 'ยังไม่ได้ใส่ทะเบียน — กด “แก้ไขรถ” เพื่อเพิ่ม';
+    actions.innerHTML =
+      '<button class="btn sm" data-pqact="rent1" title="ติดเช่า 1 วัน">' + (rented ? 'ต่อ 1 วัน' : 'ติดเช่า 1 วัน') + '</button>' +
+      '<button class="btn sm" data-pqact="rent3" title="ติดเช่า 3 วัน">' + (rented ? 'ต่อ 3 วัน' : 'ติดเช่า 3 วัน') + '</button>' +
+      '<button class="btn sm" data-pqact="rent7" title="ติดเช่า 7 วัน">' + (rented ? 'ต่อ 7 วัน' : 'ติดเช่า 7 วัน') + '</button>' +
+      (rented ? '<button class="btn sm ok" data-pqact="return" title="รับคืนแล้ว สถานะกลับเป็นว่าง">คืนแล้ว</button>' : '') +
+      '<button class="btn sm accent" data-pqact="edit">แก้ไขรถ</button>';
+  }
+  try { updateCountdowns(); } catch(_){}
+}
+function bindPosterQuickPanel(){
+  const panel = $('#posterQuickPanel');
+  if (!panel || panel.dataset.bound) return;
+  panel.dataset.bound = '1';
+  panel.addEventListener('click', e => {
+    if (e.target.closest('#pqClose')){ selectPosterCard(null); return; }
+    const b = e.target.closest('[data-pqact]'); if (!b) return;
+    const act = b.dataset.pqact;
+    const item = posterPickItem(); if (!item) return;
+    if (act === 'edit'){ openEditor(item.id); return; }
+    if (act === 'editprod'){ openProdEditor(item.id); return; }
+    if (!posterPick || posterPick.mode === 'products') return;
+    const id = item.id;
+    if (act === 'return') setStatus(id, 'available');
+    else if (act === 'rent1') setStatus(id, 'rented', 1);
+    else if (act === 'rent3') setStatus(id, 'rented', 3);
+    else if (act === 'rent7') setStatus(id, 'rented', 7);
+    updatePosterQuickPanel();
+    renderPoster();
+  });
+}
 function hitPosterText(cv, pt){
   const ctx = cv.getContext('2d');
   const W = cv.width, H = cv.height;
@@ -2738,9 +3914,13 @@ function bindPosterCanvasTextDrag(){
     const pt = posterCanvasPt(cv, e);
     const t = hitPosterText(cv, pt);
     if (!t){
+      const card = hitPosterCard(cv, pt);
       if (selectedPosterTextId){ selectedPosterTextId = null; renderPosterTextList(); renderPoster(); }
+      selectPosterCard(card ? card.id : null, card ? card.mode : null);
       return;
     }
+    /* คลิกข้อความอิสระ: ปิดแผงรถไว้ก่อนแล้วเข้าสู่โหมดลากข้อความ */
+    if (posterPick) selectPosterCard(null);
     selectedPosterTextId = t.id;
     posterTextDrag = { id: t.id, dx: pt.x / cv.width - (t.x || 0), dy: pt.y / cv.height - (t.y || 0) };
     window.__dragging = true;
@@ -2751,7 +3931,8 @@ function bindPosterCanvasTextDrag(){
   });
   cv.addEventListener('pointermove', e => {
     if (!posterTextDrag){
-      cv.style.cursor = hitPosterText(cv, posterCanvasPt(cv, e)) ? 'grab' : 'default';
+      const pt = posterCanvasPt(cv, e);
+      cv.style.cursor = hitPosterText(cv, pt) ? 'grab' : (hitPosterCard(cv, pt) ? 'pointer' : 'default');
       return;
     }
     const t = posterTextList().find(x => x.id === posterTextDrag.id);
@@ -3248,6 +4429,8 @@ function renderAll(){
   renderHero(); renderStats(); renderStore(); renderManage(); renderShop();
   syncDesignInputs(); renderPresetUI(); renderPickGrid(); updateStorageInfo();
   renderPosterTextList();
+  refreshPosterQuickSelection();
+  const pp = $('#page-poster'); if (pp && pp.classList.contains('active')) renderPosterDebounced();
 }
 
 /* ---------- ผูกเหตุการณ์ ---------- */
@@ -3331,6 +4514,8 @@ function bindEvents(){
   dz.addEventListener('drop', e => { e.preventDefault(); dz.classList.remove('over'); const f = e.dataTransfer.files && e.dataTransfer.files[0]; if (f) handleImageFile(f); });
   $('#imgInput').onchange = e => { const f = e.target.files && e.target.files[0]; if (f) handleImageFile(f); e.target.value = ''; };
   bindImagePan();
+  $('#btnOpenCrop').onclick = openCrop;
+  bindCropEvents();
   $('#btnUrl').onclick = () => {
     const v = $('#imgUrl').value.trim();
     if (!/^https?:\/\//i.test(v)){ toast('วางลิงก์รูปที่ขึ้นต้นด้วย https:// เช่น ลิงก์รูปจาก Discord', true); return; }
@@ -3512,11 +4697,15 @@ function bindEvents(){
   $('#btnJoinRoom').onclick = () => changeFirebaseRoom();
   $('#btnCopyRoom').onclick = () => copyRoomLink();
   $('#btnForcePush').onclick = () => pushToCloudNow(true);
+  $('#btnRepairImages').onclick = () => repairMissingImages();
   $('#cfOk').onclick = () => { const cb = cfCallback; closeConfirm(); if (cb) cb(); };
   $('#cfCancel').onclick = closeConfirm;
   $('#confirmModal').addEventListener('click', e => { if (e.target === $('#confirmModal')) closeConfirm(); });
   document.addEventListener('keydown', e => {
-    if (e.key === 'Escape'){ closeConfirm(); if ($('#editorModal').classList.contains('open')) closeEditor(); if ($('#prodModal').classList.contains('open')) closeProdEditor(); }
+    if (e.key === 'Escape'){
+      if ($('#cropModal').classList.contains('open')){ closeCrop(); return; }
+      closeConfirm(); if ($('#editorModal').classList.contains('open')) closeEditor(); if ($('#prodModal').classList.contains('open')) closeProdEditor();
+    }
   });
   $('#editorModal').addEventListener('click', e => { if (e.target === $('#editorModal')) closeEditor(); });
   $$('[data-sk]').forEach(el => { el.value = state.shop[el.dataset.sk] || ''; });
@@ -3546,10 +4735,15 @@ function syncPosterModeUI(){
   const pt = $('#pickTitle'); if (pt) pt.textContent = mode === 'products' ? 'เลือกสินค้าที่จะขึ้นโปสเตอร์' : 'เลือกรถที่จะขึ้นโปสเตอร์';
   const ot = $('#orderTitle'); if (ot) ot.textContent = mode === 'products' ? 'ลำดับสินค้าบนโปสเตอร์ (กด ▲▼ เพื่อสลับตำแหน่ง)' : 'ลำดับรถบนโปสเตอร์ (กด ▲▼ เพื่อสลับตำแหน่ง)';
   const bf = $('#btnSelFree'); if (bf) bf.textContent = mode === 'products' ? 'เฉพาะพร้อมขาย' : 'เฉพาะคันว่าง';
+  const hint = $('#posterClickHint');
+  if (hint) hint.textContent = mode === 'products'
+    ? '💡 คลิกสินค้าบนภาพเพื่อเปิดแผงแก้ไขได้ทันทีในหน้านี้'
+    : '💡 คลิกรถบนภาพเพื่อ ติดเช่า / คืนรถ / แก้ไข และดูทะเบียนแบบชัด ๆ ได้ในหน้านี้เลย';
 }
 function setPosterMode(mode){
   state.poster.mode = mode === 'products' ? 'products' : 'cars';
   selectedPosterTextId = null;
+  posterPick = null;
   save();
   syncPosterForm();
   renderPickGrid();
@@ -3558,13 +4752,17 @@ function setPosterMode(mode){
   renderPosterPreview();
 }
 function syncShopInputs(){
-  $$('[data-sk]').forEach(el => { el.value = state.shop[el.dataset.sk] || ''; });
+  $$('[data-sk]').forEach(el => {
+    const v = state.shop[el.dataset.sk] || '';
+    if (el.value !== v) el.value = v;
+  });
 }
 
 /* ---------- เริ่มระบบ ---------- */
 function init(){
   load();
   stateDirty = loadDirty();
+  initSyncMarks();
   autoReleaseExpired({ noRender: true, silent: true });
   const fs = $('#fontSelect');
   fs.innerHTML = FONTS.map(f => '<option value="' + f + '" style="font-family:\'' + f + '\'">' + f + '</option>').join('');
@@ -3579,6 +4777,7 @@ function init(){
   bindEvents();
   bindPosterTextUI();
   bindPosterCanvasTextDrag();
+  bindPosterQuickPanel();
   renderAll();
   bindPosterPreviewDrag();
   renderPosterPreview();
