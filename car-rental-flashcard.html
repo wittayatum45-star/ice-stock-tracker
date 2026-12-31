@@ -610,12 +610,14 @@ body:fullscreen .hero{padding-top:26px}
           <input class="inp" id="whUrl" placeholder="https://discord.com/api/webhooks/...">
           <button class="btn sm" id="btnWhSave" title="จำ webhook ไว้ใช้ครั้งหน้า"></button>
         </div>
-        <div class="dcstep"><b>ขั้น 2.</b> กดปุ่มส่ง — ระบบอัปโหลดโปสเตอร์ขึ้น Discord แล้ว <b>ลิงก์รูป CDN เด้งกลับมาในกล่องเขียว + ก๊อปให้อัตโนมัติ</b> (ไม่ต้องคลิกขวาเอง)</div>
+        <div class="dcstep"><b>ขั้น 2.</b> กดปุ่มส่ง — ระบบอัปโหลดโปสเตอร์ขึ้น Discord แล้ว <b>ลิงก์รูป CDN เด้งกลับมาในกล่องเขียว + ก๊อปให้อัตโนมัติ</b> (ไม่ต้องคลิกขวาเอง) • ถ้าติ๊กช่องด้านล่างจะแนบ <b>ไฟล์สำรองข้อมูล .json</b> ขึ้นไปพร้อมโปสเตอร์ด้วย (เซฟไฟล์สำรองไว้ใน Discord ได้เลย)</div>
+        <label class="chk" style="padding:4px 2px"><input type="checkbox" id="whWithBackup" checked>แนบไฟล์สำรองข้อมูล .json (ทั้งร้าน/รถ/สินค้า/ธีม/โปสเตอร์) ไปกับโปสเตอร์ด้วย</label>
         <div class="btnrow" style="padding-top:8px">
           <button class="btn violet" id="btnWhSend">ส่งโปสเตอร์ขึ้น Discord</button>
           <button class="btn sm" id="btnCopyLast" title="คัดลอกลิงก์ล่าสุด">ก๊อปลิงก์ล่าสุด</button>
         </div>
         <div class="linkbox"><input id="linkResult" readonly placeholder="ลิงก์รูปจาก Discord จะขึ้นที่นี่… กดช่องนี้เพื่อเลือกทั้งหมดแล้วก๊อป"></div>
+        <div class="dcstep" id="whBackupInfo" style="margin-top:6px"></div>
         <div class="dcstep" style="margin-top:10px"><b>ขั้น 3.</b> มีลิงก์รูป Discord อยู่แล้ว? วางลิงก์ตรงนี้เพื่อ <b>ตรวจ+ก๊อป</b> หรือใช้เป็นพื้นหลังทันที</div>
         <div class="urlrow">
           <input class="inp" id="dcLinkIn" placeholder="วางลิงก์รูป เช่น https://cdn.discordapp.com/attachments/...">
@@ -1083,6 +1085,7 @@ function copyText(txt, okMsg){
 const FONTS = ['Kanit','Prompt','Mitr','Itim','Mali','Sriracha','Sarabun','Chakra Petch','Bai Jamjuree','K2D','Orbitron','Audiowide','Bungee','Russo One','Zen Dots','Racing Sans One'];
 const STORE_KEY = 'carFlashcards_v1';
 const WH_KEY = 'carFlashcards_webhook';
+const WH_BACKUP_KEY = 'carFlashcards_whWithBackup';
 const LINK_KEY = 'carFlashcards_lastLink';
 
 const DEFAULT_FX = { brightness:100, contrast:100, saturate:100, grayscale:0, blur:0, hue:0, sepia:0, zoom:100, panx:0, pany:0 };
@@ -3658,16 +3661,35 @@ let posterPick = null;        // { id, mode } การ์ดที่กำล�
 function posterMode(){ return state.poster.mode === 'products' ? 'products' : 'cars'; }
 function activePoster(){ return posterMode() === 'products' ? state.posterProducts : state.poster; }
 function posterSourceItems(){ return posterMode() === 'products' ? (state.products || []) : state.cars; }
+/* อ่านค่าลำดับให้ทนข้อมูลเพี้ยน: รองรับตัวเลขที่ถูกเก็บเป็นสตริง ("3") และค่า null/undefined/NaN → คืน null */
+function posterOrderNum(c){
+  if (!c) return null;
+  const v = c.posterOrder;
+  if (typeof v === 'number') return isFinite(v) ? v : null;
+  if (typeof v === 'string' && v.trim() !== ''){
+    const n = Number(v);
+    return isFinite(n) ? n : null;
+  }
+  return null;
+}
 function posterItemsSorted(){
   return posterSourceItems()
     .map((c, i) => ({ c, i }))
     .filter(o => o.c.onPoster)
-    .sort((a, b) => ((typeof a.c.posterOrder === 'number' ? a.c.posterOrder : 1e9) - (typeof b.c.posterOrder === 'number' ? b.c.posterOrder : 1e9)) || (a.i - b.i))
+    .sort((a, b) => {
+      const ao = posterOrderNum(a.c), bo = posterOrderNum(b.c);
+      /* ค่าที่ไม่ใช่ตัวเลข (หาย/เป็นสตริงเพี้ยน) ไปต่อท้ายสุด แล้วเรียงตาม index เดิม */
+      if (ao === null || bo === null){
+        if (ao === null && bo === null) return a.i - b.i;
+        return ao === null ? 1 : -1;
+      }
+      return (ao - bo) || (a.i - b.i);
+    })
     .map(o => o.c);
 }
 function nextOrderFor(list){
   let max = 0;
-  (list || []).filter(c => c.onPoster).forEach(c => { if (typeof c.posterOrder === 'number' && c.posterOrder > max) max = c.posterOrder; });
+  (list || []).filter(c => c.onPoster).forEach(c => { const n = posterOrderNum(c); if (n !== null && n > max) max = n; });
   return max + 1;
 }
 function nextPosterOrder(){ return nextOrderFor(state.cars); }
@@ -3690,13 +3712,15 @@ function renderPosterOrder(){
   });
 }
 function movePosterCar(id, dir){
+  dir = dir < 0 ? -1 : 1;
   const list = posterItemsSorted();
   const i = list.findIndex(c => c.id === id);
   const j = i + dir;
   if (i < 0 || j < 0 || j >= list.length) return;
-  list.forEach((c, k) => { if (typeof c.posterOrder !== 'number') c.posterOrder = k + 1; });
-  const a = list[i], b = list[j];
-  const t = a.posterOrder; a.posterOrder = b.posterOrder; b.posterOrder = t;
+  /* สลับตำแหน่งในลิสต์ที่เรียงตามที่เห็นบนจอ แล้วเขียนลำดับใหม่เป็น 1..n ให้ทุกตัว
+     (กันกรณี posterOrder ซ้ำ/หาย/ไม่ต่อเนื่อง/เป็นสตริง จากข้อมูลเก่าหรือการ merge — ทำให้สลับแล้วไม่ขยับ) */
+  const tmp = list[i]; list[i] = list[j]; list[j] = tmp;
+  list.forEach((c, k) => { c.posterOrder = k + 1; });
   save(); renderPosterOrder(); renderPickGrid(); renderPosterDebounced();
 }
 function renderPickGrid(){
@@ -3714,7 +3738,7 @@ function renderPickGrid(){
     d.innerHTML = '<span class="tick"></span>' + (c.onPoster ? '<span class="pnum">' + (order[c.id] || '') + '</span>' : '') + '<img src="' + esc(c.image || ph) + '" alt="" onerror="this.src=\'' + ph.replace(/'/g, '%27') + '\'"><div class="pn">' + esc(c.name || (isProd ? 'ไม่ระบุชื่อ' : '')) + (isProd ? ' • ' + fmtBaht(c.price) + ' ฿' : '') + '</div>';
     d.onclick = () => {
       c.onPoster = !c.onPoster;
-      if (c.onPoster && typeof c.posterOrder !== 'number') c.posterOrder = nextPosterOrderForMode();
+      if (c.onPoster) c.posterOrder = nextPosterOrderForMode(); // ติ๊กขึ้นโปสเตอร์อีกครั้ง = ต่อท้ายลำดับ (กันค่าเก่าชนกับคนอื่น)
       save(); renderPickGrid(); renderPosterOrder(); updatePosterCount(); renderPosterDebounced();
     };
     box.appendChild(d);
@@ -4538,6 +4562,21 @@ async function downloadPoster(){
     toast('ดาวน์โหลดโปสเตอร์แล้ว เอาไปวางใน Discord แล้วคลิกขวา Copy Link ได้เลย');
   } catch(e){ toast(e.message, true); }
 }
+/* ส่ง multipart ไป Discord webhook แล้วคืน JSON ที่ Discord ตอบกลับ (แนบ err.httpStatus / err.discordCode ไว้ให้ตรวจต่อ) */
+async function discordPostWebhook(wh, fd){
+  const res = await fetch(wh + '?wait=true', { method:'POST', body: fd });
+  if (!res.ok){
+    let msg = 'HTTP ' + res.status, code = 0;
+    try { const j = await res.json(); if (j && j.message) msg = j.message; if (j && j.code) code = j.code; } catch(e){}
+    const err = new Error('Discord ปฏิเสธ: ' + msg);
+    err.httpStatus = res.status; err.discordCode = code;
+    throw err;
+  }
+  return res.json();
+}
+function posterFileBase(){
+  return (posterMode() === 'products' ? 'product-poster-' : 'car-poster-') + stamp();
+}
 async function sendPosterToDiscord(){
   const wh = $('#whUrl').value.trim();
   if (!/^https:\/\/(discord\.com|discordapp\.com)\/api\/webhooks\//.test(wh)){
@@ -4545,27 +4584,68 @@ async function sendPosterToDiscord(){
     return;
   }
   try { localStorage.setItem(WH_KEY, wh); } catch(e){}
-  const btn = $('#btnWhSend');
+  const btn = $('#btnWhSend'), info = $('#whBackupInfo'), cbBackup = $('#whWithBackup');
+  const wantBackup = !cbBackup || cbBackup.checked;
+  try { localStorage.setItem(WH_BACKUP_KEY, wantBackup ? '1' : '0'); } catch(e){}
   btn.disabled = true; btn.textContent = 'กำลังส่ง…';
+  if (info) info.textContent = wantBackup ? 'กำลังเตรียมโปสเตอร์ + ไฟล์สำรอง .json…' : 'กำลังเตรียมโปสเตอร์…';
   try {
     const blob = await posterBlob();
-    const fd = new FormData();
-    const name = (posterMode() === 'products' ? 'product-poster-' : 'car-poster-') + stamp() + '.png';
-    fd.append('files[0]', blob, name);
-    fd.append('payload_json', JSON.stringify({ content: 'โปสเตอร์รถให้เช่า ' + name }));
-    const res = await fetch(wh + '?wait=true', { method:'POST', body: fd });
-    if (!res.ok){
-      let msg = 'HTTP ' + res.status;
-      try { const j = await res.json(); if (j && j.message) msg = j.message; } catch(e){}
-      throw new Error('Discord ปฏิเสธ: ' + msg);
+    const name = posterFileBase() + '.png';
+    const backupName = 'car-rental-backup-' + stamp() + '.json';
+    /* สร้างฟอร์มส่ง: files[0] = โปสเตอร์ PNG, files[1] = ไฟล์สำรอง .json (ถ้าเลือกแนบ) */
+    const buildForm = withBackup => {
+      const fd = new FormData();
+      fd.append('files[0]', blob, name);
+      let bytes = 0;
+      if (withBackup){
+        const jsonBlob = new Blob([JSON.stringify(buildBackupObject(), null, 1)], { type:'application/json' });
+        bytes = jsonBlob.size;
+        fd.append('files[1]', jsonBlob, backupName);
+      }
+      const content = withBackup
+        ? 'โปสเตอร์ ' + name + ' • แนบไฟล์สำรองข้อมูลร้าน ' + backupName + ' (กดที่ไฟล์เพื่อดาวน์โหลด/เก็บสำรองไว้ได้)'
+        : 'โปสเตอร์รถให้เช่า ' + name;
+      fd.append('payload_json', JSON.stringify({ content }));
+      return { fd, bytes };
+    };
+    let usedBackup = wantBackup, backupTooLarge = false, backupBytes = 0, reply;
+    let form = buildForm(wantBackup);
+    backupBytes = form.bytes;
+    try {
+      reply = await discordPostWebhook(wh, form.fd);
+    } catch(err){
+      /* ไฟล์สำรองอาจใหญ่เกินลิมิตอัปโหลดของ Discord (413 / 40005) → ส่งเฉพาะโปสเตอร์ให้สำเร็จก่อน */
+      if (wantBackup && (err.httpStatus === 413 || err.discordCode === 40005)){
+        backupTooLarge = true; usedBackup = false;
+        form = buildForm(false);
+        reply = await discordPostWebhook(wh, form.fd);
+      } else throw err;
     }
-    const msg = await res.json();
-    const link = msg && msg.attachments && msg.attachments[0] && msg.attachments[0].url;
+    const atts = (reply && Array.isArray(reply.attachments)) ? reply.attachments : [];
+    const posterAtt = atts.find(a => /\.png(\?|$)/i.test(String(a.filename || '')) || /\.png(\?|$)/i.test(String(a.url || ''))) || atts[0];
+    const link = posterAtt && posterAtt.url;
     if (!link) throw new Error('ไม่พบลิงก์รูปในการตอบกลับของ Discord');
+    const backupAtt = usedBackup ? atts.find(a => /\.json(\?|$)/i.test(String(a.filename || ''))) : null;
     $('#linkResult').value = link;
     try { localStorage.setItem(LINK_KEY, link); } catch(e){}
-    copyText(link, 'ได้ลิงก์รูปจาก Discord แล้ว ก๊อปใส่คลิปบอร์ดให้เรียบร้อย!');
+    if (info){
+      if (usedBackup && backupAtt){
+        info.innerHTML = '✅ แนบไฟล์สำรองข้อมูลแล้ว: <a href="' + esc(backupAtt.url) + '" target="_blank" rel="noopener" style="color:#86efac;font-weight:800">' + esc(backupAtt.filename || backupName) + '</a> (' +
+          Math.max(1, Math.round((backupAtt.size || backupBytes || 0) / 1024)) + ' KB) — กดที่ชื่อไฟล์เพื่อดาวน์โหลด/เก็บไว้ได้เลย';
+      } else if (backupTooLarge){
+        info.textContent = '⚠️ ไฟล์สำรอง .json ใหญ่เกินลิมิตอัปโหลดของ Discord รอบนี้จึงส่งเฉพาะโปสเตอร์ — ถ้าต้องการเซฟ ให้กด "ส่งออกข้อมูลทั้งหมด" เก็บไฟล์ไว้ในเครื่องแทน';
+      } else if (usedBackup){
+        info.textContent = '✅ ส่งโปสเตอร์ + ไฟล์สำรอง ' + backupName + ' ขึ้น Discord แล้ว (ดูไฟล์แนบในข้อความ Discord)';
+      } else {
+        info.textContent = 'ส่งเฉพาะโปสเตอร์ (ไม่ได้ติ๊กแนบไฟล์สำรอง .json)';
+      }
+    }
+    copyText(link, usedBackup
+      ? 'ได้ลิงก์รูป + ไฟล์สำรอง .json จาก Discord แล้ว ก๊อปลิงก์รูปให้เรียบร้อย!'
+      : (backupTooLarge ? 'ได้ลิงก์รูปจาก Discord แล้ว (ไฟล์สำรองใหญ่เกินไป)' : 'ได้ลิงก์รูปจาก Discord แล้ว ก๊อปใส่คลิปบอร์ดให้เรียบร้อย!'));
   } catch(e){
+    if (info) info.textContent = '';
     toast('ส่งขึ้น Discord ไม่สำเร็จ: ' + (e.message || e), true);
   } finally {
     btn.disabled = false; btn.textContent = 'ส่งโปสเตอร์ขึ้น Discord';
@@ -4580,8 +4660,24 @@ function downloadJSON(obj, name){
   document.body.appendChild(a); a.click();
   setTimeout(() => { a.remove(); URL.revokeObjectURL(a.href); }, 4000);
 }
+/* ข้อมูลสำรองทั้งร้านในรูปแบบเดียวกับไฟล์ส่งออก (ใช้ทั้งปุ่มส่งออกและแนบไปกับโปสเตอร์ Discord) — เติมรูปจากแคชให้ครบถ้าตัวการ์ดยังไม่มีรูปในหน่วยความจำ */
+function buildBackupObject(){
+  const hydrate = it => {
+    const o = Object.assign({}, it);
+    if (o.imgId && !isUsableImg(o.image) && imageCache[o.imgId]) o.image = imageCache[o.imgId];
+    return o;
+  };
+  return {
+    app:'carFlashcards', version:5, exportedAt:new Date().toISOString(),
+    shop:state.shop,
+    cars:(state.cars || []).map(hydrate),
+    products:(state.products || []).map(hydrate),
+    sales:state.sales || [],
+    design:state.design, poster:state.poster, posterProducts:state.posterProducts
+  };
+}
 function exportAll(){
-  downloadJSON({ app:'carFlashcards', version:5, exportedAt:new Date().toISOString(), shop:state.shop, cars:state.cars, products:state.products || [], sales:state.sales || [], design:state.design, poster:state.poster, posterProducts:state.posterProducts }, 'car-rental-backup-' + stamp() + '.json');
+  downloadJSON(buildBackupObject(), 'car-rental-backup-' + stamp() + '.json');
   toast('ส่งออกข้อมูลทั้งหมดแล้ว (รวมรูปรถ และสินค้า)');
 }
 function exportDesign(){
@@ -4752,7 +4848,7 @@ function bindEvents(){
   $('#manageList').addEventListener('change', e => {
     const cb = e.target.closest('[data-poster]'); if (!cb) return;
     const c = findCar(cb.dataset.id);
-    if (c){ c.onPoster = cb.checked; if (c.onPoster && typeof c.posterOrder !== 'number') c.posterOrder = nextPosterOrder(); save(); renderPickGrid(); renderPosterOrder(); renderPosterDebounced(); }
+    if (c){ c.onPoster = cb.checked; if (c.onPoster) c.posterOrder = nextPosterOrder(); save(); renderPickGrid(); renderPosterOrder(); renderPosterDebounced(); }
   });
   // เอ็ดิเตอร์
   $('#edSave').onclick = saveEditor;
@@ -4929,6 +5025,8 @@ function bindEvents(){
     try { localStorage.setItem(WH_KEY, wh); } catch(e){}
     toast(wh ? 'จำ Webhook ไว้แล้ว' : 'ล้าง Webhook แล้ว');
   };
+  const cbWhBk = $('#whWithBackup');
+  if (cbWhBk) cbWhBk.onchange = () => { try { localStorage.setItem(WH_BACKUP_KEY, cbWhBk.checked ? '1' : '0'); } catch(e){} };
   $('#btnWhSend').onclick = sendPosterToDiscord;
   $('#btnCopyLast').onclick = () => {
     const l = $('#linkResult').value.trim() || (function(){ try { return localStorage.getItem(LINK_KEY) || ''; } catch(e){ return ''; } })();
@@ -5037,6 +5135,7 @@ async function init(){
   ts.innerHTML = '<option value="">เลือกธีมการ์ด…</option>' + Object.keys(PRESETS).map(k => '<option value="' + k + '">' + PRESETS[k].label + '</option>').join('');
   try { $('#whUrl').value = localStorage.getItem(WH_KEY) || ''; } catch(e){}
   try { const l = localStorage.getItem(LINK_KEY); if (l) $('#linkResult').value = l; } catch(e){}
+  try { const b = localStorage.getItem(WH_BACKUP_KEY); if (b !== null && $('#whWithBackup')) $('#whWithBackup').checked = b !== '0'; } catch(e){}
   // ซิงก์ค่าโปสเตอร์จาก state ลงฟอร์ม
   syncPosterForm();
   renderSwatches();
